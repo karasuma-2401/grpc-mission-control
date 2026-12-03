@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package missionControl.v1;
+
+option csharp_namespace = "MissionControl.Contracts";
+
+import "google/protobuf/timestamp.proto";
+
+service RobotService {
+    // declare a Unary RPC
+    rpc GetRobotSnapshot (RobotRequest) returns (RobotState);
+}
+
+message RobotRequest {
+    string robot_id = 1;
+}
+
+message RobotState {
+    string robot_id = 1;
+    double x = 2;
+    double y = 3;
+    double speed = 4;
+    int32 battery_percent = 5;
+    RobotStatus status = 6;
+    int64 sequence = 7;
+    google.protobuf.Timestamp observed_at = 8;
+}
+
+enum RobotStatus {
+  ROBOT_STATUS_UNSPECIFIED = 0;
+  ROBOT_STATUS_IDLE = 1;
+  ROBOT_STATUS_MOVING = 2;
+  ROBOT_STATUS_PAUSED = 3;
+  ROBOT_STATUS_COMPLETED = 4;
+}

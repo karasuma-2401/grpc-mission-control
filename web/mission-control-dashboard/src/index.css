@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f5f0e6;
+  --color-surface: #fcf9f2;
+  --color-ink: #27251f;
+  --color-muted: #70695e;
+  --color-line: #d5ccbd;
+
+  --color-sage: #cde3ac;
+  --color-sage-dark: #3e592c;
+
+  --color-lavender: #e4daf2;
+  --color-apricot: #f4d1a5;
+  --color-rose: #f0c4bf;
+
+  --shadow-hard: 2px 3px 0px #27251f;
+  --shadow-paper: 0px 3px 8px #27251f0d;
+
+  --radius-panel: 12px;
+}
