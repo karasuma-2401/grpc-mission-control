@@ -1,0 +1,143 @@
+import type { ReactNode } from "react";
+
+type LabShellProps = {
+  children: ReactNode;
+};
+
+const rpcItems = [
+  "Unary RPC",
+  "Server Streaming",
+  "Client Streaming",
+  "Bidirectional Streaming",
+];
+
+const experimentItems = ["Data Transfer Lab", "Performance Lab"];
+
+export default function LabShell({ children }: LabShellProps) {
+  return (
+    <div className="min-h-screen bg-paper font-mono text-ink">
+      {/* Header */}
+      <header className="border-b border-line bg-surface">
+        <div
+          className="mx-auto flex max-w-[1600px]
+                        flex-wrap items-center justify-between
+                        gap-4 px-6 py-4"
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className="flex size-10 items-center
+                            justify-center rounded-lg
+                            border border-ink bg-lavender
+                            text-sm font-bold shadow-hard"
+            >
+              gR
+            </div>
+
+            <div>
+              <h1 className="text-lg font-bold">gRPC Mission Control</h1>
+
+              <p className="text-xs text-muted">
+                Interactive .NET Learning Lab
+              </p>
+            </div>
+          </div>
+
+          <span
+            className="rounded-lg border border-ink
+                           bg-sage px-3 py-2 text-xs
+                           font-semibold shadow-hard"
+          >
+            SE310 · gRPC in .NET
+          </span>
+        </div>
+      </header>
+
+      <div
+        className="mx-auto grid max-w-[1600px]
+                      gap-5 p-4
+                      lg:grid-cols-[230px_minmax(0,1fr)]
+                      lg:p-6"
+      >
+        {/* Sidebar */}
+        <aside
+          className="rounded-panel border border-line
+                          bg-surface p-4 shadow-paper"
+        >
+          <h2
+            className="mb-6 text-sm font-bold
+                         tracking-wider"
+          >
+            EXPLORER
+          </h2>
+
+          <nav aria-label="Các bài thực hành gRPC">
+            <p className="mb-3 text-xs font-bold text-muted">
+              01. COMMUNICATION
+            </p>
+
+            <div className="space-y-2">
+              {rpcItems.map((item, index) =>
+                index === 0 ? (
+                  <div
+                    key={item}
+                    aria-current="page"
+                    className="rounded-lg border border-ink
+                               bg-sage px-3 py-3 text-sm
+                               font-semibold shadow-hard"
+                  >
+                    {item}
+                  </div>
+                ) : (
+                  <button
+                    key={item}
+                    type="button"
+                    disabled
+                    className="flex w-full cursor-not-allowed
+                               items-center justify-between
+                               gap-2 rounded-lg px-3 py-3
+                               text-left text-sm text-muted
+                               opacity-60"
+                  >
+                    <span>{item}</span>
+                    <span className="text-[10px]">SOON</span>
+                  </button>
+                ),
+              )}
+            </div>
+
+            <div className="my-6 border-t border-line" />
+
+            <p className="mb-3 text-xs font-bold text-muted">02. EXPERIMENTS</p>
+
+            <div className="space-y-2">
+              {experimentItems.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  disabled
+                  className="w-full cursor-not-allowed
+                             rounded-lg px-3 py-3 text-left
+                             text-sm text-muted opacity-60"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </nav>
+
+          <div
+            className="mt-8 rounded-lg border
+                          border-line bg-paper p-3"
+          >
+            <p className="text-xs font-bold">DEVELOPMENT PHASE</p>
+
+            <p className="mt-2 text-sm text-muted">P1 · Foundation</p>
+          </div>
+        </aside>
+
+        {/* Main content */}
+        <main className="min-w-0">{children}</main>
+      </div>
+    </div>
+  );
+}
