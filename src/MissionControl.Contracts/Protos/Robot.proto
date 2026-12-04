@@ -9,6 +9,13 @@ import "google/protobuf/timestamp.proto";
 service RobotService {
     // declare a Unary RPC
     rpc GetRobotSnapshot (RobotRequest) returns (RobotState);
+
+    // Server streaming RPC
+    rpc WatchTelemetry (RobotRequest) returns (stream RobotState);
+
+    // Auxiliary Unary RPCs for the simulator
+    rpc StartMission (RobotRequest) returns (RobotState);
+    rpc ResetMission (RobotRequest)  returns (RobotState);
 }
 
 message RobotRequest {

@@ -14,17 +14,25 @@ export type SnapshotResult = {
   httpStatus: number;
 };
 
+export type TelemetryFrame = {
+  streamId: string;
+  grpcMessagesReceived: number;
+  robot: RobotSnapshot;
+};
+
 type ApiProblem = {
   title?: string;
   detail?: string;
 };
 
-export async function getRobotSnapshot(
-  robotId: string,
+async function requestSnapshot(
+  path: string,
+  method: "GET" | "POST",
 ): Promise<SnapshotResult> {
-  const response = await fetch(`/api/robots/${encodeURIComponent(robotId)}`, {
-    method: "GET",
+  const response = await fetch(path, {
+    method,
     cache: "no-store",
+
     headers: {
       Accept: "application/json",
     },
@@ -39,17 +47,29 @@ export async function getRobotSnapshot(
       .filter(Boolean)
       .join(": ");
 
-    throw new Error(
-      `HTTP ${response.status}: ${
-        message || "Không thể lấy trạng thái robot."
-      }`,
-    );
+    throw new Error(`HTTP ${response.status}: ${message || "Request failed."}`);
   }
 
-  const robot = (await response.json()) as RobotSnapshot;
-
   return {
-    robot,
+    robot: (await response.json()) as RobotSnapshot,
     httpStatus: response.status,
   };
+}
+
+export function getRobotSnapshot(robotId: string): Promise<SnapshotResult> {
+  return requestSnapshot(`/api/robots/${encodeURIComponent(robotId)}`, "GET");
+}
+
+export function startMission(robotId: string): Promise<SnapshotResult> {
+  return requestSnapshot(
+    `/api/robots/${encodeURIComponent(robotId)}/mission/start`,
+    "POST",
+  );
+}
+
+export function resetMission(robotId: string): Promise<SnapshotResult> {
+  return requestSnapshot(
+    `/api/robots/${encodeURIComponent(robotId)}/mission/reset`,
+    "POST",
+  );
 }

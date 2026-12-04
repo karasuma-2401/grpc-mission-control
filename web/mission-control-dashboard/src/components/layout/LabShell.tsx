@@ -1,19 +1,40 @@
 import type { ReactNode } from "react";
 
+export type LabPage = "unary" | "server-streaming";
+
 type LabShellProps = {
   children: ReactNode;
+  page: LabPage;
+  onNavigate: (page: LabPage) => void;
 };
 
-const rpcItems = [
-  "Unary RPC",
-  "Server Streaming",
-  "Client Streaming",
-  "Bidirectional Streaming",
+const rpcItems: {
+  label: string;
+  page?: LabPage;
+}[] = [
+  {
+    label: "Unary RPC",
+    page: "unary",
+  },
+  {
+    label: "Server Streaming",
+    page: "server-streaming",
+  },
+  {
+    label: "Client Streaming",
+  },
+  {
+    label: "Bidirectional Streaming",
+  },
 ];
 
 const experimentItems = ["Data Transfer Lab", "Performance Lab"];
 
-export default function LabShell({ children }: LabShellProps) {
+export default function LabShell({
+  children,
+  page,
+  onNavigate,
+}: LabShellProps) {
   return (
     <div className="min-h-screen bg-paper font-mono text-ink">
       {/* Header */}
@@ -76,33 +97,32 @@ export default function LabShell({ children }: LabShellProps) {
             </p>
 
             <div className="space-y-2">
-              {rpcItems.map((item, index) =>
-                index === 0 ? (
-                  <div
-                    key={item}
-                    aria-current="page"
-                    className="rounded-lg border border-ink
-                               bg-sage px-3 py-3 text-sm
-                               font-semibold shadow-hard"
-                  >
-                    {item}
-                  </div>
-                ) : (
-                  <button
-                    key={item}
-                    type="button"
-                    disabled
-                    className="flex w-full cursor-not-allowed
-                               items-center justify-between
-                               gap-2 rounded-lg px-3 py-3
-                               text-left text-sm text-muted
-                               opacity-60"
-                  >
-                    <span>{item}</span>
-                    <span className="text-[10px]">SOON</span>
-                  </button>
-                ),
-              )}
+              {rpcItems.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  disabled={!item.page}
+                  aria-current={item.page === page ? "page" : undefined}
+                  onClick={() => {
+                    if (item.page) {
+                      onNavigate(item.page);
+                    }
+                  }}
+                  className={`flex w-full items-center
+                justify-between gap-2 rounded-lg
+                px-3 py-3 text-left text-sm ${
+                  item.page === page
+                    ? "border border-ink bg-sage font-semibold shadow-hard"
+                    : item.page
+                      ? "text-ink hover:bg-paper"
+                      : "cursor-not-allowed text-muted opacity-60"
+                }`}
+                >
+                  <span>{item.label}</span>
+
+                  {!item.page && <span className="text-[10px]">SOON</span>}
+                </button>
+              ))}
             </div>
 
             <div className="my-6 border-t border-line" />

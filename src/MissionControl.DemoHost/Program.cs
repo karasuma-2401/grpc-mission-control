@@ -1,55 +1,94 @@
 using Grpc.Core;
 using MissionControl.Contracts;
 using MissionControl.DemoHost.Dtos;
+using MissionControl.DemoHost.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.UseUrls("http://localhost:5100");
 
-var grpcServiceUrl = builder.Configuration["Grpc:ServiceUrl"]
+var grpcServiceUrl =
+    builder.Configuration["Grpc:ServiceUrl"]
     ?? throw new InvalidOperationException(
         "Thiếu cấu hình Grpc:ServiceUrl.");
 
-builder.Services.AddGrpcClient<RobotService.RobotServiceClient>(
+builder.Services.AddGrpcClient<
+    RobotService.RobotServiceClient>(
     options =>
     {
         options.Address = new Uri(grpcServiceUrl);
     });
 
+// Register SignalR.
+builder.Services.AddSignalR();
+
 var app = builder.Build();
 
-app.MapGet("/api/robots/{robotId}", GetRobotSnapshot);
+// Existing P1 endpoint.
+app.MapGet(
+    "/api/robots/{robotId}",
+    (
+        string robotId,
+        RobotService.RobotServiceClient client,
+        CancellationToken ct
+    ) => InvokeUnary(() =>
+        client.GetRobotSnapshotAsync(
+            new RobotRequest { RobotId = robotId },
+            deadline: DateTime.UtcNow.AddSeconds(5),
+            cancellationToken: ct
+        )
+    )
+);
+
+// Start the simulation.
+app.MapPost(
+    "/api/robots/{robotId}/mission/start",
+    (
+        string robotId,
+        RobotService.RobotServiceClient client,
+        CancellationToken ct
+    ) => InvokeUnary(() =>
+        client.StartMissionAsync(
+            new RobotRequest { RobotId = robotId },
+            deadline: DateTime.UtcNow.AddSeconds(5),
+            cancellationToken: ct
+        )
+    )
+);
+
+// Reset the simulation.
+app.MapPost(
+    "/api/robots/{robotId}/mission/reset",
+    (
+        string robotId,
+        RobotService.RobotServiceClient client,
+        CancellationToken ct
+    ) => InvokeUnary(() =>
+        client.ResetMissionAsync(
+            new RobotRequest { RobotId = robotId },
+            deadline: DateTime.UtcNow.AddSeconds(5),
+            cancellationToken: ct
+        )
+    )
+);
+
+// Streaming gateway.
+app.MapHub<TelemetryHub>("/hubs/telemetry");
 
 app.Run();
 
-static async Task<IResult> GetRobotSnapshot(
-    string robotId,
-    RobotService.RobotServiceClient grpcClient,
-    CancellationToken cancellationToken)
+static async Task<IResult> InvokeUnary(
+    Func<AsyncUnaryCall<RobotState>> invoke)
 {
     try
     {
-        using var call = grpcClient.GetRobotSnapshotAsync(
-            new RobotRequest
-            {
-                RobotId = robotId
-            },
-            deadline: DateTime.UtcNow.AddSeconds(5),
-            cancellationToken: cancellationToken);
+        using var call = invoke();
 
         var state = await call.ResponseAsync;
 
-        var dto = new RobotSnapshotDto(
-            RobotId: state.RobotId,
-            X: state.X,
-            Y: state.Y,
-            Speed: state.Speed,
-            BatteryPercent: state.BatteryPercent,
-            Status: state.Status.ToString(),
-            Sequence: state.Sequence,
-            ObservedAtUtc: state.ObservedAt.ToDateTime());
-
-        return Results.Ok(dto);
+        return Results.Ok(
+            RobotSnapshotDto.FromState(state)
+        );
     }
     catch (RpcException ex)
     {
@@ -71,6 +110,7 @@ static async Task<IResult> GetRobotSnapshot(
         return Results.Problem(
             statusCode: httpStatus,
             title: $"gRPC: {ex.StatusCode}",
-            detail: ex.Status.Detail);
+            detail: ex.Status.Detail
+        );
     }
 }
