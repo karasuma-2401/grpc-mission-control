@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package missionControl.v1;
+
+option csharp_namespace = "MissionControl.Contracts";
+
+service TransferService {
+    // Unary upload.
+    rpc UploadUnary (UploadUnaryRequest)
+        returns (UploadResult);
+
+    // Client streaming upload.
+    rpc UploadChunks (stream DataChunk)
+        returns (UploadResult);
+}
+
+message UploadUnaryRequest {
+    bytes data = 1;
+}
+
+message DataChunk {
+    int32 index = 1;
+    bytes data = 2;
+}
+
+message UploadResult {
+    int64 bytes_received = 1;
+    int32 messages_received = 2;
+    string sha256 = 3;
+}

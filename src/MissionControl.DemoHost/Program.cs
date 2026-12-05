@@ -19,6 +19,20 @@ builder.Services.AddGrpcClient<
         options.Address = new Uri(grpcServiceUrl);
     });
 
+builder.Services.AddGrpcClient<
+        TransferService.TransferServiceClient>(
+        options =>
+        {
+            options.Address =
+                new Uri(grpcServiceUrl);
+        }
+    )
+    .ConfigureChannel(options =>
+    {
+        options.MaxSendMessageSize =
+            TransferLabLimits.ClientSendLimit;
+    });
+
 // Register SignalR.
 builder.Services.AddSignalR();
 
@@ -76,6 +90,8 @@ app.MapPost(
 app.MapHub<TelemetryHub>("/hubs/telemetry");
 
 app.MapHub<RobotControlHub>("/hubs/control");
+
+app.MapHub<TransferHub>("/hubs/transfer");
 
 app.Run();
 

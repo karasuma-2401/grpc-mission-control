@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+
+using MissionControl.Contracts;
 using MissionControl.DemoService.Services;
 using MissionControl.DemoService.Simulation;
 
@@ -6,7 +8,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    // server host port 7101
     options.ListenLocalhost(7101, endpoint =>
     {
         endpoint.Protocols = HttpProtocols.Http2;
@@ -14,16 +15,27 @@ builder.WebHost.ConfigureKestrel(options =>
     });
 });
 
-builder.Services.AddGrpc();
+// Configure message limit specifically
+// for the transfer experiment.
+builder.Services
+    .AddGrpc()
+    .AddServiceOptions<TransferGrpcService>(
+        options =>
+        {
+            options.MaxReceiveMessageSize =
+                TransferLabLimits.ServerReceiveLimit;
+        }
+    );
 
-// A single shared simulation state
+// Existing robot simulation.
 builder.Services.AddSingleton<RobotEngine>();
 
-// Runs independently of gRPC calls
 builder.Services.AddHostedService<RobotWorker>();
 
 var app = builder.Build();
 
 app.MapGrpcService<RobotGrpcService>();
+
+app.MapGrpcService<TransferGrpcService>();
 
 app.Run();

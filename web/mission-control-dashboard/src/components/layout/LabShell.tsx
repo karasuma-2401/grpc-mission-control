@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 
-export type LabPage = "unary" | "server-streaming" | "bidirectional-streaming";
+export type LabPage =
+  | "unary"
+  | "server-streaming"
+  | "bidirectional-streaming"
+  | "client-streaming"
+  | "data-transfer";
 
 type LabShellProps = {
   children: ReactNode;
@@ -22,6 +27,7 @@ const rpcItems: {
   },
   {
     label: "Client Streaming",
+    page: "client-streaming",
   },
   {
     label: "Bidirectional Streaming",
@@ -29,7 +35,18 @@ const rpcItems: {
   },
 ];
 
-const experimentItems = ["Data Transfer Lab", "Performance Lab"];
+const experimentItems: {
+  label: string;
+  page?: LabPage;
+}[] = [
+  {
+    label: "Data Transfer Lab",
+    page: "data-transfer",
+  },
+  {
+    label: "Performance Lab",
+  },
+];
 
 export default function LabShell({
   children,
@@ -133,14 +150,28 @@ export default function LabShell({
             <div className="space-y-2">
               {experimentItems.map((item) => (
                 <button
-                  key={item}
+                  key={item.label}
                   type="button"
-                  disabled
-                  className="w-full cursor-not-allowed
-                             rounded-lg px-3 py-3 text-left
-                             text-sm text-muted opacity-60"
+                  disabled={!item.page}
+                  aria-current={item.page === page ? "page" : undefined}
+                  onClick={() => {
+                    if (item.page) {
+                      onNavigate(item.page);
+                    }
+                  }}
+                  className={`flex w-full items-center
+                justify-between gap-2 rounded-lg
+                px-3 py-3 text-left text-sm ${
+                  item.page === page
+                    ? "border border-ink bg-sage font-semibold shadow-hard"
+                    : item.page
+                      ? "text-ink hover:bg-paper"
+                      : "cursor-not-allowed text-muted opacity-60"
+                }`}
                 >
-                  {item}
+                  <span>{item.label}</span>
+
+                  {!item.page && <span className="text-[10px]">SOON</span>}
                 </button>
               ))}
             </div>
@@ -152,9 +183,7 @@ export default function LabShell({
           >
             <p className="text-xs font-bold">DEVELOPMENT PHASE</p>
 
-            <p className="mt-2 text-sm text-muted">
-              P3 · Bidirectional Streaming
-            </p>
+            <p className="mt-2 text-sm text-muted">P4 · Data Transfer</p>
           </div>
         </aside>
 

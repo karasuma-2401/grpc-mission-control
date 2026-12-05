@@ -3,8 +3,12 @@ import { useState } from "react";
 import LabShell, { type LabPage } from "./components/layout/LabShell";
 
 import UnaryLab from "./UnaryLab";
+
 import ServerStreamingLab from "./ServerStreamingLab";
+
 import BidirectionalStreamingLab from "./BidirectionalStreamingLab";
+
+import DataTransferLab from "./DataTransferLab";
 
 export default function App() {
   const [page, setPage] = useState<LabPage>("unary");
@@ -16,6 +20,14 @@ export default function App() {
       {page === "server-streaming" && <ServerStreamingLab />}
 
       {page === "bidirectional-streaming" && <BidirectionalStreamingLab />}
+
+      {page === "client-streaming" && (
+        <DataTransferLab key="client-streaming" initialMode="chunked" />
+      )}
+
+      {page === "data-transfer" && (
+        <DataTransferLab key="data-transfer" initialMode="oversized-unary" />
+      )}
     </LabShell>
   );
 }
