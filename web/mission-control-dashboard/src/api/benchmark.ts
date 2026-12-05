@@ -104,9 +104,15 @@ function downloadFile(filename: string, content: string, mimeType: string) {
   }, 1000);
 }
 
-export function exportBenchmarkJson(report: BenchmarkReport) {
+export type BenchmarkExportSource = "live" | "recorded";
+
+export function exportBenchmarkJson(
+  report: BenchmarkReport,
+  source: BenchmarkExportSource = "live",
+) {
+  const prefix = source === "recorded" ? "benchmark-recorded" : "benchmark";
   downloadFile(
-    `benchmark-${report.recordCount}-${report.runId}.json`,
+    `${prefix}-${report.recordCount}-${report.runId}.json`,
 
     JSON.stringify(report, null, 2),
 
@@ -114,7 +120,7 @@ export function exportBenchmarkJson(report: BenchmarkReport) {
   );
 }
 
-export function exportBenchmarkCsv(report: BenchmarkReport) {
+export function serializeBenchmarkCsv(report: BenchmarkReport): string {
   function escape(value: unknown): string {
     return `"${String(value ?? "").replaceAll('"', '""')}"`;
   }
@@ -136,10 +142,18 @@ export function exportBenchmarkCsv(report: BenchmarkReport) {
       .join(","),
   );
 
-  downloadFile(
-    `benchmark-${report.recordCount}-${report.runId}.csv`,
+  return [header, ...rows].join("\r\n");
+}
 
-    [header, ...rows].join("\r\n"),
+export function exportBenchmarkCsv(
+  report: BenchmarkReport,
+  source: BenchmarkExportSource = "live",
+) {
+  const prefix = source === "recorded" ? "benchmark-recorded" : "benchmark";
+  downloadFile(
+    `${prefix}-${report.recordCount}-${report.runId}.csv`,
+
+    serializeBenchmarkCsv(report),
 
     "text/csv;charset=utf-8",
   );

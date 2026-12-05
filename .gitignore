@@ -23,6 +23,12 @@ coverage/
 # Logs
 *.log
 
+# Local demo runtime PIDs and logs (P7 scripts)
+.runtime/
+
+# .NET test output
+TestResults/
+
 # Operating system
 .DS_Store
 Thumbs.db

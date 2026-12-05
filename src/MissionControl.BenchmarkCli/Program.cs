@@ -1,9 +1,43 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 
 using MissionControl.BenchmarkRunner;
 
+string? countArg = null;
+string endpointArg = "https://localhost:7101";
+string outputDirectory = "benchmark-results";
+
+for (int i = 0; i < args.Length; i++)
+{
+    switch (args[i])
+    {
+        case "--output" when i + 1 < args.Length:
+            outputDirectory = args[++i];
+            break;
+        case "--endpoint" when i + 1 < args.Length:
+            endpointArg = args[++i];
+            break;
+        case "--output":
+        case "--endpoint":
+            Console.Error.WriteLine($"Missing value for option '{args[i]}'.");
+            return 1;
+        default:
+            if (args[i].StartsWith("--", StringComparison.Ordinal))
+            {
+                Console.Error.WriteLine($"Unknown option: {args[i]}");
+                return 1;
+            }
+            if (countArg is not null)
+            {
+                Console.Error.WriteLine("Unexpected positional argument. Usage: BenchmarkCli [100|1000|10000] [--output <dir>] [--endpoint <url>]");
+                return 1;
+            }
+            countArg = args[i];
+            break;
+    }
+}
+
 if (!int.TryParse(
-        args.FirstOrDefault() ?? "1000",
+        countArg ?? "1000",
         out var count)
     || count is not (100 or 1_000 or 10_000))
 {
@@ -11,6 +45,12 @@ if (!int.TryParse(
         "Supported counts: 100, 1000, 10000."
     );
 
+    return 1;
+}
+
+if (!Uri.TryCreate(endpointArg, UriKind.Absolute, out var endpointUri))
+{
+    Console.Error.WriteLine($"Invalid endpoint URI: {endpointArg}");
     return 1;
 }
 
@@ -23,12 +63,10 @@ Console.CancelKeyPress += (_, eventArgs) =>
     cancellation.Cancel();
 };
 
-var runner = new BenchmarkEngine(
-    new Uri("https://localhost:7101")
-);
+var runner = new BenchmarkEngine(endpointUri);
 
 Console.WriteLine(
-    $"Running benchmark with {count} records..."
+    $"Running benchmark with {count} records against {endpointUri}..."
 );
 
 try
@@ -44,12 +82,10 @@ try
         WriteIndented = true
     };
 
-    string directory = "benchmark-results";
-
-    Directory.CreateDirectory(directory);
+    Directory.CreateDirectory(outputDirectory);
 
     string prefix = Path.Combine(
-        directory,
+        outputDirectory,
         $"benchmark-{count}-{report.RunId}"
     );
 

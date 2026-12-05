@@ -554,6 +554,10 @@ export const messages = {
     "Connection / execution error",
   ],
   "transfer.stageLabel": ["Giai đoạn truyền: {stage}", "Transfer stage: {stage}"],
+  "transfer.stageStoppedLabel": [
+    "Đã dừng — giai đoạn ghi nhận gần nhất: {stage}",
+    "Stopped — last observed stage: {stage}",
+  ],
   "transfer.errorTitle": [
     "Lỗi kết nối hoặc thực thi thí nghiệm",
     "Experiment connection or execution error",
@@ -671,6 +675,10 @@ export const messages = {
     "Số lượt ghi đã hoàn tất tại client",
     "Client writes completed",
   ],
+  "transfer.diagram.progressLastObserved": [
+    "Tiến trình ghi nhận gần nhất (đã dừng)",
+    "Last observed client writes (stopped)",
+  ],
   "transfer.diagram.progressAria": [
     "Tiến trình ghi dữ liệu phía client",
     "Client-side write progress",
@@ -679,6 +687,14 @@ export const messages = {
   "transfer.diagram.waitingResult": [
     "Đang chờ kết quả cuối cùng",
     "Waiting for final result",
+  ],
+  "transfer.diagram.cancelledNoResult": [
+    "Đã hủy — chưa có UploadResult cuối cùng",
+    "Cancelled — no final UploadResult",
+  ],
+  "transfer.diagram.errorNoResult": [
+    "Lỗi kết nối — chưa có UploadResult cuối cùng",
+    "Connection error — no final UploadResult",
   ],
   "transfer.diagram.statusPrefix": ["Trạng thái gRPC: {status}", "gRPC status: {status}"],
   "transfer.diagram.chunkPacket": ["Chunk #{count}", "Chunk #{count}"],
@@ -820,6 +836,110 @@ export const messages = {
   "perf.sidebar.rememberBody": [
     "Kết quả phụ thuộc tập dữ liệu, phần cứng, runtime, tải công việc và cách triển khai. Nên đóng các stream live khi chạy đo đạc. Không có giao thức nào luôn nhanh hơn trong mọi tình huống.",
     "Results depend on dataset, hardware, runtime, workload, and implementation. Close live streams before benchmarking. No single protocol wins in every scenario.",
+  ],
+
+  // Performance Lab — Recorded Fallback Mode (P7.2)
+  "perf.mode.label": ["NGUỒN DỮ LIỆU BENCHMARK", "BENCHMARK DATA SOURCE"],
+  "perf.mode.live": ["Đo trực tiếp", "Live benchmark"],
+  "perf.mode.recorded": ["Kết quả đã ghi", "Recorded results"],
+  "perf.mode.disabledHint": [
+    "Đang chạy đo trực tiếp — hãy chờ hoàn tất hoặc bấm Hủy trước khi chuyển chế độ.",
+    "A live benchmark is running — wait for completion or cancel before switching modes.",
+  ],
+  "perf.recorded.bannerTitle": [
+    "ĐÃ GHI — Không phải phép đo hiện tại",
+    "RECORDED — Not a live measurement",
+  ],
+  "perf.recorded.bannerBodyBundled": [
+    "Báo cáo được thu từ chiến dịch Release chính thức ({campaignId}) và đóng gói sẵn trong ứng dụng để dự phòng khi demo gặp sự cố mạng hoặc tải nền.",
+    "Loaded from an official bundled Release campaign artifact ({campaignId}) as a transparent fallback when live benchmarking is unavailable.",
+  ],
+  "perf.recorded.bannerBodyImported": [
+    "Tệp JSON do người dùng nhập trực tiếp từ máy ({fileName}). Cấu trúc và sự khớp giữa mẫu thô với chỉ số tổng hợp đã được kiểm tra cục bộ; nguồn gốc phần cứng/môi trường không thể xác thực mật mã chỉ từ tệp JSON.",
+    "Loaded from a user-imported local JSON file ({fileName}). Structure and sample-to-aggregate integrity were verified locally; hardware/origin provenance is not cryptographically verified from JSON alone.",
+  ],
+  "perf.recorded.bundledTitle": [
+    "BÁO CÁO ĐÃ GHI SẴN (CAMPAIGN RELEASE)",
+    "BUNDLED RECORDED REPORTS (RELEASE CAMPAIGN)",
+  ],
+  "perf.recorded.bundledHint": [
+    "Chọn một báo cáo đã thu trước (100 / 1.000 / 10.000 bản ghi) mà không cần kết nối backend.",
+    "Select a pre-recorded Release campaign report (100 / 1,000 / 10,000 records) without needing the backend.",
+  ],
+  "perf.recorded.importButton": [
+    "Nhập tệp JSON cục bộ",
+    "Import local JSON",
+  ],
+  "perf.recorded.clearRecorded": [
+    "Xóa báo cáo đang xem",
+    "Clear recorded view",
+  ],
+  "perf.recorded.loading": [
+    "Đang tải và xác thực báo cáo đã ghi...",
+    "Loading and validating recorded report...",
+  ],
+  "perf.recorded.awaiting": [
+    "Chọn một báo cáo đã ghi ở trên hoặc nhập tệp JSON benchmark cục bộ để xem lại số liệu mà không chạy đo trực tiếp.",
+    "Select a bundled recorded report above or import a local benchmark JSON file to inspect results without running a live benchmark.",
+  ],
+  "perf.recorded.sourceLabel": ["Nguồn dữ liệu", "Source"],
+  "perf.recorded.sourceBundled": [
+    "Chiến dịch Release đã đóng gói ({campaignId})",
+    "Bundled Release campaign ({campaignId})",
+  ],
+  "perf.recorded.sourceImported": [
+    "Tệp JSON nhập cục bộ ({fileName}) — chưa xác thực xuất xứ mật mã",
+    "User-imported JSON ({fileName}) — origin not cryptographically verified",
+  ],
+  "perf.recorded.environmentLabel": ["Môi trường ghi nhận", "Recorded environment"],
+  "perf.recorded.selectionRuleLabel": ["Quy tắc chọn mẫu", "Selection rule"],
+  "perf.recorded.validationErrorTitle": [
+    "Tệp báo cáo đã ghi không hợp lệ và đã bị từ chối",
+    "Recorded report failed validation and was rejected",
+  ],
+  "perf.recorded.err.file_too_large": [
+    "Tệp vượt quá giới hạn kích thước an toàn (5 MiB) trước khi phân tích JSON.",
+    "File exceeds the 5 MiB safety limit before JSON parsing.",
+  ],
+  "perf.recorded.err.invalid_json": [
+    "Nội dung không phải JSON hợp lệ.",
+    "File content is not valid JSON.",
+  ],
+  "perf.recorded.err.invalid_root": [
+    "JSON gốc không phải đối tượng báo cáo benchmark.",
+    "Root JSON value is not a benchmark report object.",
+  ],
+  "perf.recorded.err.invalid_metadata": [
+    "Thiếu trường siêu dữ liệu bắt buộc hoặc sai kiểu dữ liệu (runId, timestamp, SHA-256, cấu hình).",
+    "Missing required metadata fields or invalid types (runId, timestamp, SHA-256, configuration).",
+  ],
+  "perf.recorded.err.unsupported_record_count": [
+    "Số lượng bản ghi không thuộc tập hợp được hỗ trợ (100, 1.000 hoặc 10.000).",
+    "Record count is not one of the supported datasets (100, 1,000, or 10,000).",
+  ],
+  "perf.recorded.err.invalid_samples": [
+    "Danh sách mẫu đo thô không khớp số vòng × số lần đo hoặc thiếu giao thức REST/gRPC.",
+    "Raw samples list does not match rounds × requestsPerRound or lacks REST/gRPC parity.",
+  ],
+  "perf.recorded.err.duplicate_sample": [
+    "Phát hiện khóa mẫu bị trùng lặp (protocol, round, iteration).",
+    "Duplicate sample key detected (protocol, round, iteration).",
+  ],
+  "perf.recorded.err.sample_inconsistency": [
+    "Mẫu đo có mâu thuẫn giữa trạng thái success, lỗi, latency hoặc responseBytes.",
+    "A sample has inconsistent success, error, latencyMs, or responseBytes fields.",
+  ],
+  "perf.recorded.err.metrics_mismatch": [
+    "Chỉ số tổng hợp (mean/p50/p95/rate/bytes) không khớp khi tính lại từ các mẫu đo thô.",
+    "Summary metrics (mean/p50/p95/rate/bytes) do not match recomputation from raw samples.",
+  ],
+  "perf.recorded.err.forged_valid_flag": [
+    "Cờ valid trong báo cáo mâu thuẫn với kết quả kiểm chứng mẫu đo thô.",
+    "Report valid flag contradicts raw sample verification.",
+  ],
+  "perf.recorded.manifestUnavailable": [
+    "Không thể tải danh mục báo cáo đóng gói sẵn; bạn vẫn có thể nhập tệp JSON cục bộ.",
+    "Bundled recorded report manifest could not be loaded; you can still import a local JSON file.",
   ],
 
   // Latency Explorer (ECDF)

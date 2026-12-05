@@ -9,6 +9,8 @@ export type LiveLaneStore = {
   subscribe: (listener: () => void) => () => void;
   getSnapshot: () => readonly ScenePacket[];
   push: (eventKey: string, label: string, tone: PacketTone) => void;
+  /** Advance deduplication watermark without enqueueing a visual packet (used while paused). */
+  observe: (eventKey: string) => void;
   clear: (resetLastKey?: boolean) => void;
   dispose: () => void;
 };
@@ -90,6 +92,10 @@ export function createLiveLaneStore(
       timers.set(eventKey, timer);
     },
 
+    observe(eventKey) {
+      lastEventKey = eventKey;
+    },
+
     clear(resetLastKey = false) {
       for (const timer of timers.values()) {
         clearTimeout(timer);
@@ -109,8 +115,11 @@ export function createLiveLaneStore(
         clearTimeout(timer);
       }
       timers.clear();
-      listeners.clear();
-      packets = [];
+      // Do not clear `listeners`: React's useSyncExternalStore manages subscribe/unsubscribe,
+      // and StrictMode effect double-invocation would otherwise drop the live subscription.
+      if (packets.length > 0) {
+        packets = [];
+      }
     },
   };
 }
@@ -151,8 +160,13 @@ export function useLiveLane({
   }, [store, enabled, paused]);
 
   // Push strictly when a brand-new real eventKey arrives.
+  // While paused, advance the watermark via observe() so Resume never replays stale events.
   useEffect(() => {
-    if (!enabled || paused || !eventKey) return;
+    if (!enabled || !eventKey) return;
+    if (paused) {
+      store.observe(eventKey);
+      return;
+    }
     store.push(eventKey, label, tone);
   }, [store, enabled, paused, eventKey, label, tone]);
 

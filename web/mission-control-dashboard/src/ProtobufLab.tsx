@@ -3,29 +3,13 @@ import { useState } from "react";
 import { useI18n } from "./i18n/useI18n";
 import Panel from "./components/ui/Panel";
 import LabIntro from "./components/ui/LabIntro";
+import {
+  encodeRobotRequest,
+  formatBinaryByte,
+  formatHexByte,
+} from "./utils/protobufInspector";
 
 type GroupId = "tag" | "length" | "payload";
-
-function encodeVarint(value: number): number[] {
-  const bytes: number[] = [];
-  let remaining = value;
-
-  do {
-    const low = remaining % 128;
-    remaining = Math.floor(remaining / 128);
-    bytes.push(low + (remaining > 0 ? 128 : 0));
-  } while (remaining > 0);
-
-  return bytes;
-}
-
-function hex(value: number) {
-  return value.toString(16).padStart(2, "0").toUpperCase();
-}
-
-function bin(value: number) {
-  return value.toString(2).padStart(8, "0");
-}
 
 const samplePresets = [
   { id: "r1", value: "R1", label: "R1" },
@@ -39,15 +23,8 @@ export default function ProtobufLab() {
   const [robotId, setRobotId] = useState("R1");
   const [selectedGroup, setSelectedGroup] = useState<GroupId>("tag");
 
-  const utf8 = Array.from(new TextEncoder().encode(robotId));
-
-  // RobotRequest has one implicit-presence proto3 string field, numbered 1.
-  const tag = utf8.length > 0 ? encodeVarint((1 << 3) | 2) : [];
-  const length = utf8.length > 0 ? encodeVarint(utf8.length) : [];
-  const proto = [...tag, ...length, ...utf8];
-
-  const json = JSON.stringify({ robotId });
-  const jsonBytes = new TextEncoder().encode(json).length;
+  const { tag, length, utf8, proto, json, jsonBytes } =
+    encodeRobotRequest(robotId);
 
   const groups: {
     id: GroupId;
@@ -214,13 +191,13 @@ export default function ProtobufLab() {
                       key={i}
                       title={t("protobuf.byteTooltip", {
                         dec: byte,
-                        bin: bin(byte),
+                        bin: formatBinaryByte(byte),
                       })}
                       className={`grid size-11 place-items-center rounded-md border font-mono text-sm font-bold transition-transform duration-150 ${
                         group.chipClass
                       } ${isSelected ? "motion-safe:-translate-y-0.5 shadow-xs" : ""}`}
                     >
-                      {hex(byte)}
+                      {formatHexByte(byte)}
                     </span>
                   ))}
 

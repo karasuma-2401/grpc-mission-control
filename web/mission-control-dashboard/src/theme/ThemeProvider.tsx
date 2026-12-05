@@ -55,6 +55,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         applyThemeToDocument(nextTheme);
       });
 
+      void transition.finished.catch(() => {
+        // Ignore aborted transition if user toggles rapidly.
+      });
+
       void transition.ready
         .then(() => {
           document.documentElement.animate(

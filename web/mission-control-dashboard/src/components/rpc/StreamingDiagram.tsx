@@ -2,47 +2,48 @@ import { useState } from "react";
 import { useI18n } from "../../i18n/useI18n";
 import type { TelemetryPhase } from "../../hooks/useTelemetry";
 import RpcScene from "../illustrations/RpcScene";
+import { deriveStreamingLaneParams } from "./diagramState";
 import { useLiveLane } from "./useLivePacketQueue";
 
 type StreamingDiagramProps = {
   phase: TelemetryPhase;
+  runSeq: number;
   streamId: string | null;
   messagesReceived: number;
 };
 
 export default function StreamingDiagram({
   phase,
+  runSeq,
   streamId,
   messagesReceived,
 }: StreamingDiagramProps) {
   const { t, formatNumber } = useI18n();
   const [visualsPaused, setVisualsPaused] = useState(false);
 
-  const watching = phase === "watching";
-  const opening = phase === "connecting" || phase === "waiting";
+  const lane = deriveStreamingLaneParams(
+    phase,
+    runSeq,
+    streamId,
+    messagesReceived,
+  );
 
   const outgoing = useLiveLane({
-    eventKey:
-      opening || (watching && streamId)
-        ? `srv-open-${streamId ?? "connecting"}`
-        : null,
+    eventKey: lane.outgoingEventKey,
     label: "Watch R1",
     tone: "request",
-    enabled: opening || watching,
+    enabled: lane.active,
     paused: visualsPaused,
-    resetScope: phase === "idle" || phase === "stopped" ? phase : streamId,
+    resetScope: lane.resetScope,
   });
 
   const incoming = useLiveLane({
-    eventKey:
-      watching && streamId && messagesReceived > 0
-        ? `srv-msg-${streamId}-${messagesReceived}`
-        : null,
+    eventKey: lane.incomingEventKey,
     label: `#${messagesReceived}`,
     tone: "response",
-    enabled: watching,
+    enabled: lane.watching,
     paused: visualsPaused,
-    resetScope: phase === "idle" || phase === "stopped" ? phase : streamId,
+    resetScope: lane.resetScope,
   });
 
   return (
@@ -52,10 +53,10 @@ export default function StreamingDiagram({
       responseLabel={t("server.diagram.res", {
         count: formatNumber(messagesReceived),
       })}
-      active={watching || opening}
-      clientFocus={opening}
-      serverFocus={watching}
-      requestClosed={watching}
+      active={lane.active}
+      clientFocus={lane.opening}
+      serverFocus={lane.watching}
+      requestClosed={lane.watching}
       outgoingPackets={outgoing}
       incomingPackets={incoming}
       coalescedNote

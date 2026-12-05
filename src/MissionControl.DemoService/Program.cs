@@ -7,9 +7,11 @@ using MissionControl.DemoService.Benchmarking;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var serverPort = builder.Configuration.GetValue<int?>("Server:Port") ?? 7101;
+
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenLocalhost(7101, endpoint =>
+    options.ListenLocalhost(serverPort, endpoint =>
     {
         endpoint.Protocols = HttpProtocols.Http2;
         endpoint.UseHttps();
@@ -65,7 +67,18 @@ app.MapGet(
     }
 );
 
+app.MapGet(
+    "/health/live",
+    () => Results.Ok(new
+    {
+        status = "ok",
+        service = "MissionControl.DemoService"
+    })
+);
+
 _ = app.Services.GetRequiredService<BenchmarkDataset>();
 
 
 app.Run();
+
+public partial class Program;

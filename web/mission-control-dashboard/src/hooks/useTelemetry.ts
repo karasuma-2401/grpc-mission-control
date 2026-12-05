@@ -19,6 +19,7 @@ export type TelemetryPhase =
 
 type TelemetryState = {
   phase: TelemetryPhase;
+  runSeq: number;
   frame: TelemetryFrame | null;
   recent: TelemetryFrame[];
   error: string | null;
@@ -33,6 +34,7 @@ type WatchRun = {
 
 const initialState: TelemetryState = {
   phase: "idle",
+  runSeq: 0,
   frame: null,
   recent: [],
   error: null,
@@ -70,12 +72,13 @@ export function useTelemetry() {
 
     runRef.current = run;
 
-    setState({
+    setState((previous) => ({
       phase: "connecting",
+      runSeq: previous.runSeq + 1,
       frame: null,
       recent: [],
       error: null,
-    });
+    }));
 
     function finish(phase: "completed" | "error", error: string | null = null) {
       // Ignore callbacks from an obsolete stream.

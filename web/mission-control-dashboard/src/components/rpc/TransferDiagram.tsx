@@ -3,18 +3,24 @@ import {
   type TransferFrame,
   type TransferScenario,
 } from "../../api/transfer";
+import type { TransferPhase } from "../../hooks/useTransfer";
 import { useI18n } from "../../i18n/useI18n";
 import RpcScene from "../illustrations/RpcScene";
+import { deriveTransferDiagramState } from "./diagramState";
 import { useLiveLane } from "./useLivePacketQueue";
 
 type TransferDiagramProps = {
   scenario: TransferScenario;
   frame: TransferFrame | null;
+  phase: TransferPhase;
+  active: boolean;
 };
 
 export default function TransferDiagram({
   scenario,
   frame,
+  phase,
+  active,
 }: TransferDiagramProps) {
   const { t, formatBytes, formatNumber } = useI18n();
 
@@ -28,41 +34,38 @@ export default function TransferDiagram({
   const rejected = frame?.grpcStatus === "ResourceExhausted";
   const blockCount = Math.min(plannedMessages, 128);
 
-  const isRunning =
-    frame?.phase === "sending" || frame?.phase === "awaiting-result";
-
-  const outgoingEventKey = frame
-    ? scenario.streaming && messagesWritten > 0
-      ? `tr-chunk-${frame.transferId}-${messagesWritten}`
-      : frame.phase === "sending" && !scenario.streaming
-        ? `tr-unary-${frame.transferId}`
-        : null
-    : null;
+  const visual = deriveTransferDiagramState(scenario, frame, phase, active);
+  const resetScope = frame?.transferId ?? `${scenario.id}-${phase}`;
 
   const outgoing = useLiveLane({
-    eventKey: outgoingEventKey,
+    eventKey: visual.outgoingEventKey,
     label: scenario.streaming
       ? t("transfer.diagram.chunkPacket", { count: messagesWritten })
       : formatBytes(dataBytes),
     tone: rejected ? "error" : "request",
-    enabled: Boolean(frame && (frame.phase === "sending" || frame.phase === "awaiting-result")),
-    resetScope: frame?.transferId ?? scenario.id,
+    enabled: visual.outgoingEnabled,
+    resetScope,
   });
 
   const incoming = useLiveLane({
-    eventKey: frame?.result
-      ? `tr-res-${frame.transferId}`
-      : frame?.phase === "failed"
-        ? `tr-err-${frame.transferId}`
-        : null,
+    eventKey: visual.incomingEventKey,
     label:
       frame?.phase === "failed"
         ? (frame.grpcStatus ?? t("common.failed"))
         : t("transfer.diagram.resultPacket"),
     tone: frame?.phase === "failed" ? "error" : "response",
-    enabled: Boolean(frame && (frame.result || frame.phase === "failed")),
-    resetScope: frame?.transferId ?? scenario.id,
+    enabled: visual.incomingEnabled,
+    resetScope,
   });
+
+  const sceneError =
+    visual.sceneErrorKind === "grpc-failed"
+      ? (frame?.grpcStatus ?? t("common.failed"))
+      : visual.sceneErrorKind === "connection-error"
+        ? t("transfer.phase.error")
+        : visual.sceneErrorKind === "cancelled"
+          ? t("transfer.phase.cancelled")
+          : undefined;
 
   return (
     <div className="rounded-panel border border-line bg-paper p-4">
@@ -74,24 +77,17 @@ export default function TransferDiagram({
             : "UploadUnaryRequest × 1"
         }
         responseLabel="UploadResult × 1"
-        active={isRunning}
-        clientFocus={frame?.phase === "sending"}
-        serverFocus={frame?.phase === "awaiting-result" || Boolean(frame?.result)}
-        requestClosed={
-          scenario.streaming &&
-          (frame?.phase === "awaiting-result" || frame?.phase === "success")
-        }
+        active={visual.isRunning}
+        clientFocus={visual.clientFocus}
+        serverFocus={visual.serverFocus}
+        requestClosed={visual.requestClosed}
         limitBarrier={
           (frame?.chunkBytes ?? scenario.chunkBytes) > serverLimit || rejected
         }
         outgoingPackets={outgoing}
         incomingPackets={incoming}
         coalescedNote={scenario.streaming}
-        error={
-          frame?.phase === "failed"
-            ? (frame.grpcStatus ?? t("common.failed"))
-            : undefined
-        }
+        error={sceneError}
       />
 
       <p className="mt-3 font-mono text-xs text-muted">
@@ -203,7 +199,11 @@ export default function TransferDiagram({
       {scenario.streaming && (
         <section className="mt-5">
           <div className="mb-2 flex justify-between gap-2 text-xs">
-            <span>{t("transfer.diagram.progressLabel")}</span>
+            <span>
+              {visual.terminatedWithoutResult
+                ? t("transfer.diagram.progressLastObserved")
+                : t("transfer.diagram.progressLabel")}
+            </span>
 
             <span className="font-mono font-bold tabular-nums">
               {formatNumber(messagesWritten)}/{formatNumber(plannedMessages)}
@@ -240,7 +240,7 @@ export default function TransferDiagram({
 
         <p
           className={`mt-2 text-sm font-bold ${
-            rejected
+            rejected || visual.sceneErrorKind === "connection-error"
               ? "text-danger-text"
               : verified
                 ? "text-response-text"
@@ -251,7 +251,11 @@ export default function TransferDiagram({
             ? frame.grpcStatus === "OK"
               ? "UploadResult × 1"
               : t("transfer.diagram.statusPrefix", { status: frame.grpcStatus })
-            : t("transfer.diagram.waitingResult")}
+            : visual.sceneErrorKind === "cancelled"
+              ? t("transfer.diagram.cancelledNoResult")
+              : visual.sceneErrorKind === "connection-error"
+                ? t("transfer.diagram.errorNoResult")
+                : t("transfer.diagram.waitingResult")}
         </p>
       </div>
     </div>

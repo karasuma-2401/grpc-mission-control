@@ -6,28 +6,46 @@ using MissionControl.BenchmarkRunner;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.WebHost.UseUrls("http://localhost:5100");
+var configuredUrl = builder.Configuration["Server:Url"];
+var envUrls = builder.Configuration["ASPNETCORE_URLS"];
+if (!string.IsNullOrWhiteSpace(configuredUrl))
+{
+    builder.WebHost.UseUrls(configuredUrl);
+}
+else if (string.IsNullOrWhiteSpace(envUrls))
+{
+    builder.WebHost.UseUrls("http://localhost:5100");
+}
 
 var grpcServiceUrl =
     builder.Configuration["Grpc:ServiceUrl"]
     ?? throw new InvalidOperationException(
         "Thiếu cấu hình Grpc:ServiceUrl.");
 
+var grpcServiceUri = new Uri(grpcServiceUrl);
+
 builder.Services.AddGrpcClient<
     RobotService.RobotServiceClient>(
     options =>
     {
-        options.Address = new Uri(grpcServiceUrl);
+        options.Address = grpcServiceUri;
+    })
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+    {
+        UseProxy = !grpcServiceUri.IsLoopback
     });
 
 builder.Services.AddGrpcClient<
         TransferService.TransferServiceClient>(
         options =>
         {
-            options.Address =
-                new Uri(grpcServiceUrl);
+            options.Address = grpcServiceUri;
         }
     )
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+    {
+        UseProxy = !grpcServiceUri.IsLoopback
+    })
     .ConfigureChannel(options =>
     {
         options.MaxSendMessageSize =
@@ -38,9 +56,7 @@ builder.Services.AddGrpcClient<
 builder.Services.AddSignalR();
 
 builder.Services.AddSingleton(
-    new BenchmarkEngine(
-        new Uri(grpcServiceUrl)
-    )
+    new BenchmarkEngine(grpcServiceUri)
 );
 
 var app = builder.Build();
@@ -96,6 +112,56 @@ app.MapPost(
 app.MapPost(
     "/api/benchmark/run",
     RunBenchmark
+);
+
+app.MapGet(
+    "/health/live",
+    () => Results.Ok(new
+    {
+        status = "ok",
+        service = "MissionControl.DemoHost"
+    })
+);
+
+app.MapGet(
+    "/health/ready",
+    async (
+        RobotService.RobotServiceClient client,
+        CancellationToken ct
+    ) =>
+    {
+        try
+        {
+            using var call = client.GetRobotSnapshotAsync(
+                new RobotRequest { RobotId = "R1" },
+                deadline: DateTime.UtcNow.AddSeconds(2),
+                cancellationToken: ct
+            );
+
+            var state = await call.ResponseAsync;
+
+            return Results.Ok(new
+            {
+                status = "ready",
+                service = "MissionControl.DemoHost",
+                dependency = "MissionControl.DemoService",
+                robotId = state.RobotId
+            });
+        }
+        catch (RpcException ex)
+        {
+            return Results.Json(
+                new
+                {
+                    status = "unavailable",
+                    service = "MissionControl.DemoHost",
+                    dependency = "MissionControl.DemoService",
+                    grpcStatus = ex.StatusCode.ToString()
+                },
+                statusCode: StatusCodes.Status503ServiceUnavailable
+            );
+        }
+    }
 );
 
 // Streaming gateway.
@@ -193,3 +259,5 @@ static async Task<IResult> RunBenchmark(
         );
     }
 }
+
+public partial class Program;

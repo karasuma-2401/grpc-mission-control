@@ -149,7 +149,12 @@ export default function DataTransferLab({
 
           {/* Data transfer illustration */}
           <div className="my-6">
-            <TransferDiagram scenario={scenario} frame={frame} />
+            <TransferDiagram
+              scenario={scenario}
+              frame={frame}
+              phase={transfer.phase}
+              active={transfer.active}
+            />
           </div>
 
           {/* Experiment controls */}
@@ -186,9 +191,15 @@ export default function DataTransferLab({
 
           {frame && (
             <p className="mt-3 text-xs text-muted">
-              {t("transfer.stageLabel", {
-                stage: formatTransferStage(frame.phase),
-              })}
+              {!transfer.active &&
+              (transfer.phase === "cancelled" || transfer.phase === "error") &&
+              !frame.grpcStatus
+                ? t("transfer.stageStoppedLabel", {
+                    stage: formatTransferStage(frame.phase),
+                  })
+                : t("transfer.stageLabel", {
+                    stage: formatTransferStage(frame.phase),
+                  })}
             </p>
           )}
 

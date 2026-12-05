@@ -18,7 +18,9 @@ public sealed class BenchmarkBusyException : Exception
     }
 }
 
-// It's not belong to me !!! I don't understand What AI write
+/// <summary>
+/// Runs controlled sequential REST/JSON vs gRPC/Protobuf benchmarks over HTTP/2 + TLS.
+/// </summary>
 public sealed class BenchmarkEngine
 {
     private const int Rounds = 4;
@@ -354,14 +356,16 @@ public sealed class BenchmarkEngine
         }
     }
 
-    private static SocketsHttpHandler CreateHandler()
+    private SocketsHttpHandler CreateHandler()
     {
         return new SocketsHttpHandler
         {
             AutomaticDecompression =
                 DecompressionMethods.None,
 
-            AllowAutoRedirect = false
+            AllowAutoRedirect = false,
+
+            UseProxy = !_address.IsLoopback
         };
     }
 
@@ -412,7 +416,7 @@ public sealed class BenchmarkEngine
         }
     }
 
-    private static BenchmarkMetrics Summarize(
+    internal static BenchmarkMetrics Summarize(
         IEnumerable<BenchmarkSample> source)
     {
         var all = source.ToArray();

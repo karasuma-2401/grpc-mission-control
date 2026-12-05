@@ -1,0 +1,32 @@
+{
+  "campaignId": "p7-release-20261205",
+  "selectionRule": "Valid Release run whose gRPC p50 is closest to the dataset median-of-run-p50 (tie-break: earliest runIndex).",
+  "environment": "HP Laptop 15s-fq2xxx · Intel Core i5-1135G7 (4C/8T) · 8 GiB RAM · Windows 11 Build 26300 · .NET 11.0.100 · Release (client & server)",
+  "gitCommit": "ffd17cc92d9903e4339d1bf531da9cc748a84b0a60f98567847852c69d70a371",
+  "entries": [
+    {
+      "id": "p7-100",
+      "recordCount": 100,
+      "runId": "35837550c9de499d9f79fe661f5d12be",
+      "startedAtUtc": "2026-12-05T15:03:21.1890876+00:00",
+      "file": "/recorded-benchmarks/benchmark-100-35837550c9de499d9f79fe661f5d12be.json",
+      "repoSourcePath": "benchmark-results/p7-release-20261205/benchmark-100-35837550c9de499d9f79fe661f5d12be.json"
+    },
+    {
+      "id": "p7-1000",
+      "recordCount": 1000,
+      "runId": "967f08574ff342acbad6ac70ee16af9f",
+      "startedAtUtc": "2026-12-05T15:03:48.2147555+00:00",
+      "file": "/recorded-benchmarks/benchmark-1000-967f08574ff342acbad6ac70ee16af9f.json",
+      "repoSourcePath": "benchmark-results/p7-release-20261205/benchmark-1000-967f08574ff342acbad6ac70ee16af9f.json"
+    },
+    {
+      "id": "p7-10000",
+      "recordCount": 10000,
+      "runId": "5fcf20471afb4046a6b996335bfd37db",
+      "startedAtUtc": "2026-12-05T15:04:11.3965511+00:00",
+      "file": "/recorded-benchmarks/benchmark-10000-5fcf20471afb4046a6b996335bfd37db.json",
+      "repoSourcePath": "benchmark-results/p7-release-20261205/benchmark-10000-5fcf20471afb4046a6b996335bfd37db.json"
+    }
+  ]
+}

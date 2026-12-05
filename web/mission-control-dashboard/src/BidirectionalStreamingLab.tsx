@@ -115,9 +115,9 @@ export default function BidirectionalStreamingLab() {
           <div className="my-5">
             <BidirectionalDiagram
               phase={control.phase}
+              runSeq={control.runSeq}
               sessionId={control.frame?.sessionId ?? null}
               commandsWritten={commandsWritten}
-              lastSubmitted={control.lastSubmitted}
               recent={control.recent}
             />
 

@@ -8,7 +8,7 @@ import {
 
 import type { TransferMode, TransferFrame } from "../api/transfer";
 
-type TransferPhase =
+export type TransferPhase =
   | "idle"
   | "connecting"
   | "running"
@@ -175,7 +175,9 @@ export function useTransfer() {
 
     if (!run) return;
 
-    finish(run, "cancelled");
+    // If a terminal server frame was already observed before SignalR completed,
+    // settle truthfully as finished instead of misreporting the outcome as cancelled.
+    finish(run, run.terminalReceived ? "finished" : "cancelled");
   }
 
   function clearView() {

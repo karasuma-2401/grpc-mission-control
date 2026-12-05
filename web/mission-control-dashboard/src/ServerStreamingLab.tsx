@@ -120,6 +120,7 @@ export default function ServerStreamingLab() {
           <div className="my-5">
             <StreamingDiagram
               phase={telemetry.phase}
+              runSeq={telemetry.runSeq}
               streamId={telemetry.frame?.streamId ?? null}
               messagesReceived={messagesReceived}
             />

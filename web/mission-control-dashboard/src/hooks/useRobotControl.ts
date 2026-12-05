@@ -14,7 +14,7 @@ import type {
   CommandAck,
 } from "../api/robotControl";
 
-type ControlPhase =
+export type ControlPhase =
   | "idle"
   | "connecting"
   | "waiting"
@@ -26,6 +26,7 @@ type ControlPhase =
 
 type ControlState = {
   phase: ControlPhase;
+  runSeq: number;
 
   frame: ControlFrame | null;
   recent: ControlFrame[];
@@ -52,6 +53,7 @@ type ControlRun = {
 
 const initialState: ControlState = {
   phase: "idle",
+  runSeq: 0,
   frame: null,
   recent: [],
   lastAck: null,
@@ -123,10 +125,11 @@ export function useRobotControl() {
 
     runRef.current = run;
 
-    setState({
+    setState((previous) => ({
       ...initialState,
+      runSeq: previous.runSeq + 1,
       phase: "connecting",
-    });
+    }));
 
     connection.onclose((error) => {
       finish(

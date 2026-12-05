@@ -1,31 +1,25 @@
 import { useState } from "react";
-import type { ControlFrame, ControlInput } from "../../api/robotControl";
+import type { ControlFrame } from "../../api/robotControl";
+import type { ControlPhase } from "../../hooks/useRobotControl";
 import { useI18n } from "../../i18n/useI18n";
 
 import RpcScene from "../illustrations/RpcScene";
+import { deriveBidirectionalOutgoingLabel } from "./diagramState";
 import { useLiveLane } from "./useLivePacketQueue";
 
 type BidirectionalDiagramProps = {
-  phase:
-    | "idle"
-    | "connecting"
-    | "waiting"
-    | "open"
-    | "closing"
-    | "completed"
-    | "cancelled"
-    | "error";
+  phase: ControlPhase;
+  runSeq: number;
   sessionId: string | null;
   commandsWritten: number;
-  lastSubmitted: ControlInput | null;
   recent: ControlFrame[];
 };
 
 export default function BidirectionalDiagram({
   phase,
+  runSeq,
   sessionId,
   commandsWritten,
-  lastSubmitted,
   recent,
 }: BidirectionalDiagramProps) {
   const { t, formatNumber, formatControlAction } = useI18n();
@@ -38,9 +32,14 @@ export default function BidirectionalDiagram({
     phase === "open" ||
     phase === "closing";
 
-  const outgoingLabel = lastSubmitted
-    ? formatControlAction(lastSubmitted.action)
-    : t("bidi.diagram.cmdPacket", { count: commandsWritten });
+  const resetScope = active ? `bidi-${runSeq}` : `inactive-${phase}-${runSeq}`;
+
+  const outgoingLabel = deriveBidirectionalOutgoingLabel(
+    commandsWritten,
+    latest,
+    formatControlAction,
+    (count) => t("bidi.diagram.cmdPacket", { count }),
+  );
 
   const outgoing = useLiveLane({
     eventKey:
@@ -51,7 +50,7 @@ export default function BidirectionalDiagram({
     tone: "request",
     enabled: active,
     paused: visualsPaused,
-    resetScope: active ? sessionId : phase,
+    resetScope,
   });
 
   const incomingTone =
@@ -76,7 +75,7 @@ export default function BidirectionalDiagram({
     tone: incomingTone,
     enabled: active,
     paused: visualsPaused,
-    resetScope: active ? sessionId : phase,
+    resetScope,
   });
 
   return (
