@@ -16,6 +16,9 @@ service RobotService {
     // Auxiliary Unary RPCs for the simulator
     rpc StartMission (RobotRequest) returns (RobotState);
     rpc ResetMission (RobotRequest)  returns (RobotState);
+
+    // Bidirectional streaming RPC
+    rpc ControlRobot (stream ControlCommand) returns (stream RobotEvent);
 }
 
 message RobotRequest {
@@ -39,4 +42,37 @@ enum RobotStatus {
   ROBOT_STATUS_MOVING = 2;
   ROBOT_STATUS_PAUSED = 3;
   ROBOT_STATUS_COMPLETED = 4;
+}
+
+
+enum ControlAction {
+  CONTROL_ACTION_UNSPECIFIED = 0;
+  CONTROL_ACTION_START = 1;
+  CONTROL_ACTION_PAUSE = 2;
+  CONTROL_ACTION_RESUME = 3;
+  CONTROL_ACTION_RESET = 4;
+}
+
+message ControlCommand {
+    string command_id = 1;
+    string robot_id = 2;
+    ControlAction action = 3;
+}
+
+message CommandAck {
+    string command_id = 1;
+    ControlAction action = 2;
+    bool accepted = 3;
+    string detail = 4;
+    RobotState robot = 5;
+}
+
+message RobotEvent {
+    // oneof == 1 gRPC chỉ khai báo 1 kiểu request và 1 kiểu response.
+    // -> biểu diễn nhiều loại nội dung bên trong 1 kiểu message 
+    // 1 = telemetry; 2 = CommandAck
+    oneof payload {
+      RobotState telemetry = 1;
+      CommandAck ack = 2;
+    }
 }

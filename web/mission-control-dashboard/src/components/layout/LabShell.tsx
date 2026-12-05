@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type LabPage = "unary" | "server-streaming";
+export type LabPage = "unary" | "server-streaming" | "bidirectional-streaming";
 
 type LabShellProps = {
   children: ReactNode;
@@ -25,6 +25,7 @@ const rpcItems: {
   },
   {
     label: "Bidirectional Streaming",
+    page: "bidirectional-streaming",
   },
 ];
 
@@ -151,7 +152,9 @@ export default function LabShell({
           >
             <p className="text-xs font-bold">DEVELOPMENT PHASE</p>
 
-            <p className="mt-2 text-sm text-muted">P1 · Foundation</p>
+            <p className="mt-2 text-sm text-muted">
+              P3 · Bidirectional Streaming
+            </p>
           </div>
         </aside>
 

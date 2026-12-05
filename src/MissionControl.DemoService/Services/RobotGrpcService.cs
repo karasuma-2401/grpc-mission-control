@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.AspNetCore.WebUtilities;
 using MissionControl.Contracts;
 using MissionControl.DemoService.Simulation;
 
@@ -115,6 +116,160 @@ public sealed class RobotGrpcService : RobotService.RobotServiceBase // inherit 
                     $"Không tìm thấy robot '{request.RobotId}'."
                 )
             );
+        }
+    }
+
+    public override async Task ControlRobot (
+        IAsyncStreamReader<ControlCommand> requestStream,
+        IServerStreamWriter<RobotEvent> responseStream,
+        ServerCallContext context
+    )
+    {
+        // var sessionId = Guid.NewGuid().ToString("N");
+
+        var sessionId = context.RequestHeaders
+            .FirstOrDefault(
+                header => header.Key == "x-demo-session"
+            )?.Value
+            ?? Guid.NewGuid().ToString("N");
+        
+        using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(
+            context.CancellationToken
+        );
+
+        var ct = lifetime.Token;
+
+        using var timer = new PeriodicTimer(
+            TimeSpan.FromMilliseconds(250)
+        );
+
+        long commandsRead = 0;
+        long eventsWritten = 0;
+
+        _logger.LogInformation(
+            "ControlRobot opened. Session={Session}, Protocol={Protocol}",
+            sessionId,
+            context.GetHttpContext().Request.Protocol
+        );
+        
+        // One Outstanding read from the request stream
+        var readTask = requestStream.MoveNext(ct);
+
+        // One outstanding wait for the telemetry timer
+        var tickTask = timer
+            .WaitForNextTickAsync(ct)
+            .AsTask();
+
+        try
+        {
+            // Send telemetry without waiting for a command
+            await SendTelemetryAsync();
+
+            while(!ct.IsCancellationRequested)
+            {
+                await Task.WhenAny(
+                    readTask,
+                    tickTask
+                );
+
+                ct.ThrowIfCancellationRequested();
+
+                // Process a command if one is available
+                if (readTask.IsCompleted)
+                {
+                    if (!await readTask)
+                    {
+                        // client has completed its request stream
+                        break;
+                    }
+
+                    var command = requestStream.Current;
+
+                    commandsRead++;
+
+                    var ack = _engine.ApplyControl(command);
+
+                    _logger.LogInformation(
+                        "Control command. Session={Session}, " +
+                        "CommandId={CommandId}, Action={Action}, " +
+                        "Accepted={Accepted}",
+                        sessionId,
+                        command.CommandId,
+                        command.Action,
+                        ack.Accepted
+                    );
+
+                    await responseStream.WriteAsync(
+                        new RobotEvent
+                        {
+                            Ack = ack
+                        }
+                    );
+
+                    eventsWritten++;
+
+                    readTask = requestStream.MoveNext(ct);
+                }
+
+                // Send telemetry independent of commands
+                if (tickTask.IsCompleted)
+                {
+                    if (!await tickTask)
+                    {
+                        break;
+                    }
+
+                    await SendTelemetryAsync();
+
+                    tickTask = timer
+                        .WaitForNextTickAsync(ct)
+                        .AsTask();
+                }
+            }
+        }
+
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // normal cancellation
+        }
+        finally
+        {
+            lifetime.Cancel();
+
+            // do not leave pending reads/timer waits behind
+            try
+            {
+                await Task.WhenAll(
+                    readTask,
+                    tickTask
+                );
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug(
+                    ex,
+                    "ControlRobot cleanup."
+                );
+            }
+
+            _logger.LogInformation(
+                "ControlRobot closed. Session={Session}, " +
+                "CommandsRead={Commands}, EventsWritten={Events}",
+                sessionId,
+                commandsRead,
+                eventsWritten
+            );
+        }
+
+        async Task SendTelemetryAsync()
+        {
+            await responseStream.WriteAsync(
+                new RobotEvent
+                {
+                    Telemetry = _engine.GetSnapshot()
+                }
+            );
+            eventsWritten++;
         }
     }
 }

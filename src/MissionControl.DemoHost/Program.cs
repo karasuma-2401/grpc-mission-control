@@ -75,6 +75,8 @@ app.MapPost(
 // Streaming gateway.
 app.MapHub<TelemetryHub>("/hubs/telemetry");
 
+app.MapHub<RobotControlHub>("/hubs/control");
+
 app.Run();
 
 static async Task<IResult> InvokeUnary(
