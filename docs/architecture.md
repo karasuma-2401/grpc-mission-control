@@ -70,7 +70,7 @@ flowchart LR
 - `RobotWorker.cs`: `BackgroundService` dùng `PeriodicTimer(100ms)` gọi `_engine.Advance(0.1)` liên tục — do đó robot vẫn tiếp tục chạy ngay cả khi không còn client nào mở stream theo dõi.
 
 ### Bước 3 — Dịch vụ gRPC trên Kestrel HTTP/2 + TLS (`src/MissionControl.DemoService/`)
-- `Program.cs`: Kestrel lắng nghe `localhost:7101` (hoặc `Server:Port` khi test) với `HttpProtocols.Http2` + `UseHttps()`. Cấu hình riêng `AddServiceOptions<TransferGrpcService>(o => o.MaxReceiveMessageSize = 4 MiB)`.
+- `Program.cs`: mặc định Kestrel lắng nghe `localhost:7101` (hoặc `Server:Port` khi test) với `HttpProtocols.Http2` + `UseHttps()`. Khi có `Kestrel:Endpoints`, sử dụng endpoint cấu hình để container nhận HTTP/2 cleartext từ ACA ingress đã terminate TLS. Cấu hình riêng `AddServiceOptions<TransferGrpcService>(o => o.MaxReceiveMessageSize = 4 MiB)`.
 - `Services/RobotGrpcService.cs`:
   - `WatchTelemetry`: dùng `PeriodicTimer(250ms)` gửi snapshot ngay lập tức rồi lặp tới khi `context.CancellationToken` bị hủy.
   - `ControlRobot`: tuân thủ kỷ luật **một reader (`requestStream.MoveNext`), một writer (`responseStream.WriteAsync`)** tuần tự trong vòng lặp `Task.WhenAny(readTask, tickTask)`. Gửi telemetry ban đầu trước cả lệnh đầu tiên; khi client gọi half-close (`MoveNext` trả `false`), vòng lặp thoát gọn gàng mà **không dừng robot**.
@@ -81,6 +81,7 @@ flowchart LR
 
 ### Bước 4 — Gateway DemoHost & SignalR Hubs (`src/MissionControl.DemoHost/`)
 - `Program.cs`:
+  - Phục vụ React production từ `wwwroot` bằng `UseDefaultFiles()` và `UseStaticFiles()` khi đóng gói Docker; API và SignalR dùng cùng origin. Xem [triển khai Azure Container Apps](deployment/azure-container-apps.md).
   - Đăng ký `AddGrpcClient<RobotServiceClient>` và `AddGrpcClient<TransferServiceClient>` (cấu hình `MaxSendMessageSize = 16 MiB` để client có thể gửi thông điệp 8 MiB tới server và chứng minh lỗi `ResourceExhausted` xuất phát từ giới hạn 4 MiB phía server).
   - Tái sử dụng kênh gRPC (`GrpcClientFactory`) và đặt `SocketsHttpHandler { UseProxy = !grpcServiceUri.IsLoopback }` để tránh lỗi proxy hệ thống can thiệp kết nối loopback.
   - Chuyển mã lỗi gRPC Unary sang HTTP status tương ứng (`NotFound -> 404`, `Unavailable -> 503`, `DeadlineExceeded -> 504`, khác `-> 502`).

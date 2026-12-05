@@ -61,6 +61,10 @@ builder.Services.AddSingleton(
 
 var app = builder.Build();
 
+// The container places the React production build in wwwroot.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 // Existing P1 endpoint.
 app.MapGet(
     "/api/robots/{robotId}",

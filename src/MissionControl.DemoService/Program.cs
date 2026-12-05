@@ -7,16 +7,21 @@ using MissionControl.DemoService.Benchmarking;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var serverPort = builder.Configuration.GetValue<int?>("Server:Port") ?? 7101;
-
-builder.WebHost.ConfigureKestrel(options =>
+// Containers supply Kestrel:Endpoints for HTTP/2 behind the TLS-terminating ingress.
+// Keep the existing localhost HTTPS endpoint for local demos and tests.
+if (!builder.Configuration.GetSection("Kestrel:Endpoints").GetChildren().Any())
 {
-    options.ListenLocalhost(serverPort, endpoint =>
+    var serverPort = builder.Configuration.GetValue<int?>("Server:Port") ?? 7101;
+
+    builder.WebHost.ConfigureKestrel(options =>
     {
-        endpoint.Protocols = HttpProtocols.Http2;
-        endpoint.UseHttps();
+        options.ListenLocalhost(serverPort, endpoint =>
+        {
+            endpoint.Protocols = HttpProtocols.Http2;
+            endpoint.UseHttps();
+        });
     });
-});
+}
 
 // Configure message limit specifically
 // for the transfer experiment.

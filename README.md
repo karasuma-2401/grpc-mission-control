@@ -73,7 +73,7 @@ dotnet dev-certs https --check --trust
 dotnet restore MissionControl.sln
 dotnet build MissionControl.sln -c Release
 
-# 3. Chạy bộ kiểm thử .NET (25 tests: unit + live Kestrel HTTP/2 TLS integration)
+# 3. Chạy bộ kiểm thử .NET (26 tests: unit + live Kestrel TLS/container integration)
 dotnet test MissionControl.sln -c Release --no-build
 
 # 4. Cài đặt, test, lint và build frontend (giữ nguyên package-lock.json)
@@ -126,6 +126,14 @@ Kiểm tra nhanh từ terminal thứ 4: `Invoke-RestMethod http://localhost:5100
 
 ---
 
+## Triển khai Azure Container Apps
+
+Hỗ trợ mô hình hai Container Apps: `DemoService` dùng internal ingress HTTP/2; `DemoHost` dùng external ingress và phục vụ React production trên cùng domain HTTPS. Image được build lên **GHCR public** qua workflow thủ công, hạ tầng triển khai bằng Bicep, mặc định scale về 0 và tối đa một replica mỗi app.
+
+Xem [hướng dẫn deploy, kiểm tra và rollback](docs/deployment/azure-container-apps.md) để build image, chọn subscription và chạy `scripts/deploy-azure.ps1`.
+
+---
+
 ## Chạy Benchmark CLI & Chiến dịch Release
 
 Không chạy Benchmark CLI cùng lúc với PerformanceLab hoặc các stream đang mở. Reset `R1` về `Idle` trước khi đo.
@@ -161,7 +169,7 @@ Trong **Performance Lab**, mặc định luôn là **Đo trực tiếp (Live ben
 
 ## Giới hạn phạm vi
 
-- Ứng dụng là **môi trường học tập và trình diễn cục bộ cho một người thuyết trình** (single-presenter localhost demo), **không phải** hệ thống triển khai production, không có xác thực người dùng, cơ sở dữ liệu hay multi-tenant.
+- Ứng dụng là **môi trường học tập và trình diễn cho một người thuyết trình**, hỗ trợ localhost và Azure Container Apps. Chưa có xác thực người dùng, cơ sở dữ liệu hay multi-tenant; bản cloud dùng chung trạng thái robot trong RAM và reset khi replica khởi động lại.
 - Benchmark chạy cục bộ với `concurrency = 1` và một cấu trúc dữ liệu `robot-batch-v1`; kết quả chỉ phản ánh workload này trên phần cứng cụ thể, **không chứng minh gRPC luôn nhanh hơn REST trong mọi ngữ cảnh**.
 
 ---
@@ -169,6 +177,7 @@ Trong **Performance Lab**, mặc định luôn là **Đo trực tiếp (Live ben
 ## Tài liệu dự án
 
 - **Kiến trúc & Hướng dẫn đọc source code:** [docs/architecture.md](docs/architecture.md)
+- **Triển khai Azure Container Apps + GHCR:** [docs/deployment/azure-container-apps.md](docs/deployment/azure-container-apps.md)
 - **Benchmark P7 (Release Campaign):**
   - Phương pháp đo: [docs/benchmark/methodology.md](docs/benchmark/methodology.md)
   - Môi trường đo: [docs/benchmark/environment.md](docs/benchmark/environment.md)

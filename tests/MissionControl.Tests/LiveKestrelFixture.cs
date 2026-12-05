@@ -23,7 +23,11 @@ public sealed class LiveKestrelFixture : IAsyncLifetime
     public int ServicePort { get; private set; }
     public int HostPort { get; private set; }
 
-    public Uri ServiceUri => new($"https://localhost:{ServicePort}");
+    public bool UseContainerEndpoints { get; init; }
+    public string? WebRoot { get; init; }
+    public string EnvironmentName { get; init; } = "Development";
+
+    public Uri ServiceUri => new($"{(UseContainerEndpoints ? "http" : "https")}://localhost:{ServicePort}");
     public Uri HostUri => new($"http://localhost:{HostPort}");
 
     private Process? _serviceProcess;
@@ -65,7 +69,9 @@ public sealed class LiveKestrelFixture : IAsyncLifetime
         var dll = LocateProjectDll("MissionControl.DemoService");
         _serviceProcess = LaunchDotnet(
             dll,
-            $"--Server:Port={ServicePort}",
+            UseContainerEndpoints
+                ? $"--Kestrel:Endpoints:Grpc:Url=http://0.0.0.0:{ServicePort} --Kestrel:Endpoints:Grpc:Protocols=Http2"
+                : $"--Server:Port={ServicePort}",
             _serviceLogs
         );
 
@@ -83,8 +89,11 @@ public sealed class LiveKestrelFixture : IAsyncLifetime
         var dll = LocateProjectDll("MissionControl.DemoHost");
         _hostProcess = LaunchDotnet(
             dll,
-            $"--Server:Url=http://localhost:{HostPort} --Grpc:ServiceUrl=https://localhost:{ServicePort}",
-            _hostLogs
+            (UseContainerEndpoints ? "" : $"--Server:Url=http://localhost:{HostPort}") +
+                $" --Grpc:ServiceUrl={ServiceUri}" +
+                (WebRoot is null ? "" : $" --webroot=\"{WebRoot}\""),
+            _hostLogs,
+            UseContainerEndpoints ? $"http://0.0.0.0:{HostPort}" : null
         );
 
         await WaitForHostReadyAsync(HostUri, TimeSpan.FromSeconds(20));
@@ -139,7 +148,7 @@ public sealed class LiveKestrelFixture : IAsyncLifetime
         throw new FileNotFoundException($"Compiled assembly not found for {projectName}.", preferred);
     }
 
-    private Process LaunchDotnet(string dllPath, string extraArgs, StringBuilder logTarget)
+    private Process LaunchDotnet(string dllPath, string extraArgs, StringBuilder logTarget, string? urls = null)
     {
         var psi = new ProcessStartInfo
         {
@@ -151,8 +160,12 @@ public sealed class LiveKestrelFixture : IAsyncLifetime
             UseShellExecute = false,
             CreateNoWindow = true,
         };
-        psi.Environment["DOTNET_ENVIRONMENT"] = "Development";
-        psi.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
+        psi.Environment["DOTNET_ENVIRONMENT"] = EnvironmentName;
+        psi.Environment["ASPNETCORE_ENVIRONMENT"] = EnvironmentName;
+        if (urls is not null)
+        {
+            psi.Environment["ASPNETCORE_URLS"] = urls;
+        }
 
         var proc = new Process { StartInfo = psi, EnableRaisingEvents = true };
         proc.OutputDataReceived += (_, e) =>
