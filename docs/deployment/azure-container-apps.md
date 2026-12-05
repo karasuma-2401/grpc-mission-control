@@ -57,18 +57,22 @@ az bicep install
 pwsh -File scripts/deploy-azure.ps1 `
   -SubscriptionId '<subscription-id>' `
   -ResourceGroup 'rg-grpc-mission-control' `
-  -Location 'southeastasia' `
+  -Location 'japanwest' `
   -ServiceImage 'ghcr.io/<owner>/<repository>/demo-service:sha-<full-commit-sha>' `
   -HostImage 'ghcr.io/<owner>/<repository>/demo-host:sha-<full-commit-sha>'
 ```
 
 Script kiểm tra Azure session, compile Bicep và xác minh pull image **ẩn danh** trước khi tạo tài nguyên. Sau đó đăng ký resource provider cần thiết và triển khai [main.bicep](../../infra/azure/main.bicep). Nếu region/subscription Student không có quota, chọn region được subscription hỗ trợ; lỗi quota cần xử lý ở Azure trước khi chạy lại.
 
+Nếu gặp `RequestDisallowedByAzure` kèm thông báo giới hạn region, xem policy `Allowed resource deployment regions` trong Azure Portal → Policy → Assignments, rồi chọn `-Location` thuộc danh sách cho phép. Bản triển khai đã kiểm chứng của dự án dùng `japanwest` với `-NamePrefix grpc-demo`; danh sách region có thể khác ở subscription khác. Resource group đã tồn tại được giữ nguyên, kể cả khi location của group khác location triển khai app.
+
 Các mặc định:
 
 | Cấu hình | Giá trị |
 |---|---|
-| Tên app | `mission-control-service`, `mission-control-host` |
+| Region / NamePrefix | `japanwest` / `grpc-demo` |
+| Tên app | `grpc-demo-service`, `grpc-demo-host` |
+| Environment | `WorkloadProfiles` với profile `Consumption`, hỗ trợ ingress HTTP/2 |
 | Cổng container | `8080`, chạy bằng non-root user của image .NET |
 | Service ingress | Internal, `http2`, HTTPS bắt buộc |
 | Host ingress | External, `auto`, HTTPS bắt buộc |
@@ -77,7 +81,7 @@ Các mặc định:
 | Replicas mỗi app | Min `0`, max `1`, single active revision |
 | Probes service | TCP cho cổng HTTP/2-only |
 | Probes host | HTTP `/health/live`; readiness `/health/ready` gọi native gRPC |
-| Log storage | `none`; có thể stream console logs theo nhu cầu |
+| Log storage | Tắt (`destination: null`); có thể stream console logs theo nhu cầu |
 
 Không dùng HTTP probe trực tiếp trên cổng HTTP/2-only của service; ACA không hỗ trợ gRPC probe. Readiness ở host kiểm tra phụ thuộc gRPC thật. [Tài liệu health probes](https://learn.microsoft.com/en-us/azure/container-apps/health-probes).
 
@@ -103,8 +107,8 @@ Benchmark cloud bao gồm proxy ACA, TLS tới ingress và mạng giữa app; k�
 Đọc log khi gặp lỗi:
 
 ```powershell
-az containerapp logs show --subscription '<subscription-id>' -g rg-grpc-mission-control -n mission-control-host --follow
-az containerapp logs show --subscription '<subscription-id>' -g rg-grpc-mission-control -n mission-control-service --follow
+az containerapp logs show --subscription '<subscription-id>' -g rg-grpc-mission-control -n grpc-demo-host --follow
+az containerapp logs show --subscription '<subscription-id>' -g rg-grpc-mission-control -n grpc-demo-service --follow
 ```
 
 `ImagePull` lỗi: kiểm tra cả hai package đã Public và tag tồn tại. `503` lúc mới mở: chờ cold start và chạy lại smoke test; `503` kéo dài: xem service logs và cấu hình ingress `http2`. Không tắt kiểm tra certificate trên gRPC client.

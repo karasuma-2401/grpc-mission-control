@@ -20,11 +20,11 @@ param(
     [ValidatePattern('^ghcr\.io/[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9_][A-Za-z0-9_.-]*|@sha256:[a-f0-9]{64})$')]
     [string]$HostImage,
 
-    [string]$Location = 'southeastasia',
+    [string]$Location = 'japanwest',
 
     [ValidateLength(2, 16)]
     [ValidatePattern('^[a-z][a-z0-9-]*[a-z0-9]$')]
-    [string]$NamePrefix = 'mission-control',
+    [string]$NamePrefix = 'grpc-demo',
 
     [ValidateSet(0, 1)]
     [int]$MinReplicas = 0
@@ -55,7 +55,7 @@ function Assert-PublicGhcrImage {
     $reference = if ($Matches.ContainsKey('digest')) { $Matches.digest } else { $Matches.tag }
     $scope = [Uri]::EscapeDataString("repository:${repository}:pull")
     try {
-        // Anonymous token: do not use local Docker credentials or print the token.
+        # Anonymous token: do not use local Docker credentials or print the token.
         $token = Invoke-RestMethod -Uri "https://ghcr.io/token?service=ghcr.io&scope=$scope" -TimeoutSec 30
         $null = Invoke-WebRequest -Method Head -TimeoutSec 30 `
             -Uri "https://ghcr.io/v2/$repository/manifests/$reference" `
@@ -65,7 +65,7 @@ function Assert-PublicGhcrImage {
             }
     }
     catch {
-        throw "Không pull ẩn danh được $Image. Kiểm tra tag/digest, kết nối mạng và đặt GHCR package thành Public trước khi deploy."
+        throw "Không pull ẩn danh được $Image. Kiểm tra tag/digest, kết nối mạng và đặt GHCR package thành Public trước khi deploy. Chi tiết: $($_.Exception.Message)"
     }
 }
 
@@ -78,7 +78,10 @@ Assert-PublicGhcrImage -Image $HostImage
 Write-Host "Triển khai vào subscription $SubscriptionId / resource group $ResourceGroup / $Location"
 $null = Invoke-Azure -Arguments @('provider', 'register', '--namespace', 'Microsoft.App', '--wait', '--subscription', $SubscriptionId)
 $null = Invoke-Azure -Arguments @('provider', 'register', '--namespace', 'Microsoft.OperationalInsights', '--wait', '--subscription', $SubscriptionId)
-$null = Invoke-Azure -Arguments @('group', 'create', '--name', $ResourceGroup, '--location', $Location, '--subscription', $SubscriptionId)
+$groupExists = Invoke-Azure -Arguments @('group', 'exists', '--name', $ResourceGroup, '--subscription', $SubscriptionId) | ConvertFrom-Json
+if (-not $groupExists) {
+    $null = Invoke-Azure -Arguments @('group', 'create', '--name', $ResourceGroup, '--location', $Location, '--subscription', $SubscriptionId)
+}
 
 $deployment = Invoke-Azure -Arguments @(
     'deployment', 'group', 'create',

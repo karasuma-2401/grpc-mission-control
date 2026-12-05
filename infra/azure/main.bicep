@@ -10,7 +10,7 @@ param location string = resourceGroup().location
 
 @minLength(2)
 @maxLength(16)
-param namePrefix string = 'mission-control'
+param namePrefix string = 'grpc-demo'
 
 @description('Use 0 for scale-to-zero; use 1 during a seminar to avoid cold starts.')
 @allowed([0, 1])
@@ -19,10 +19,12 @@ param minReplicas int = 0
 var serviceName = '${namePrefix}-service'
 var hostName = '${namePrefix}-host'
 
-resource environment 'Microsoft.App/managedEnvironments@2025-01-01' = {
+resource environment 'Microsoft.App/managedEnvironments@2026-07-01' = {
   name: '${namePrefix}-env'
   location: location
   properties: {
+    // Express environments do not support the HTTP/2 ingress required by gRPC.
+    environmentMode: 'WorkloadProfiles'
     workloadProfiles: [
       {
         name: 'Consumption'
@@ -31,7 +33,8 @@ resource environment 'Microsoft.App/managedEnvironments@2025-01-01' = {
     ]
     // Stream console logs on demand without provisioning paid log storage.
     appLogsConfiguration: {
-      destination: 'none'
+      // The API expects null; the CLI's "none" option maps to this value.
+      destination: null
     }
   }
 }
