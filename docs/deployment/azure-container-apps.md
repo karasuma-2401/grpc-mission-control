@@ -31,6 +31,8 @@ Workflow [container-images.yml](../../.github/workflows/container-images.yml) ch
 
 Workflow dùng `GITHUB_TOKEN` với `packages: write`, không cần PAT trong repo. Nếu organization chặn public package hoặc chặn GitHub Actions ghi package, cần điều chỉnh chính sách tương ứng trước.
 
+Repository này dùng Git object format `sha256` (commit ID dài 64 ký tự). Workflow đặt `GIT_DEFAULT_HASH=sha256` ở bước checkout để Git khởi tạo đúng định dạng trước khi fetch. Nếu gặp `fatal: couldn't find remote ref <64-character-sha>` ngay tại `actions/checkout`, kiểm tra cấu hình này. Sau khi push bản sửa, chọn **Run workflow** trên nhánh `dev` để tạo lượt chạy mới; **Re-run jobs** của lượt cũ vẫn dùng workflow cũ.
+
 Có thể build local từ **repository root** nếu Docker Engine đang chạy:
 
 ```powershell
