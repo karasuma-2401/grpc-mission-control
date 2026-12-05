@@ -1,0 +1,1842 @@
+{
+  "runId": "7ab0113ff9b84d428ff3fcdcd19c3769",
+  "startedAtUtc": "2026-12-05T08:20:16.5614407+00:00",
+  "endpoint": "https://localhost:7101/",
+  "runtime": ".NET 11.0.0",
+  "operatingSystem": "Microsoft Windows 10.0.26300",
+  "processorCount": 8,
+  "buildConfiguration": "Non-Debug (use Release)",
+  "datasetVersion": "robot-batch-v1",
+  "datasetSha256": "DA01476C0F1EB780984E462C256B790F1D624803EB20282EED3D038A00D1AA4C",
+  "recordCount": 100,
+  "rounds": 4,
+  "requestsPerRound": 25,
+  "warmupsPerBlock": 5,
+  "callTimeoutSeconds": 10,
+  "transport": "HTTP/2 over TLS",
+  "compression": "No payload compression configured",
+  "concurrency": 1,
+  "rest": {
+    "attempts": 100,
+    "successful": 100,
+    "errors": 0,
+    "responseBytes": 9992,
+    "meanMs": 8.170174999999999,
+    "p50Ms": 5.70545,
+    "p95Ms": 21.5724,
+    "effectiveRequestsPerSecond": 122.3963990979385
+  },
+  "grpc": {
+    "attempts": 100,
+    "successful": 100,
+    "errors": 0,
+    "responseBytes": 4817,
+    "meanMs": 33.20738800000001,
+    "p50Ms": 16.99845,
+    "p95Ms": 118.2054,
+    "effectiveRequestsPerSecond": 30.11378070446251
+  },
+  "samples": [
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 1,
+      "latencyMs": 2.5246,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 2,
+      "latencyMs": 3.7902,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 3,
+      "latencyMs": 4.0237,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 4,
+      "latencyMs": 3.2974,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 5,
+      "latencyMs": 2.3847,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 6,
+      "latencyMs": 2.6225,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 7,
+      "latencyMs": 3.1597,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 8,
+      "latencyMs": 4.6918,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 9,
+      "latencyMs": 3.3991,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 10,
+      "latencyMs": 1.8381,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 11,
+      "latencyMs": 1.6789,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 12,
+      "latencyMs": 2.1233,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 13,
+      "latencyMs": 2.961,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 14,
+      "latencyMs": 6.0359,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 15,
+      "latencyMs": 2.6513,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 16,
+      "latencyMs": 2.6395,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 17,
+      "latencyMs": 2.5458,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 18,
+      "latencyMs": 2.2508,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 19,
+      "latencyMs": 4.478,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 20,
+      "latencyMs": 3.0807,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 21,
+      "latencyMs": 5.3824,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 22,
+      "latencyMs": 3.2662,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 23,
+      "latencyMs": 3.5997,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 24,
+      "latencyMs": 2.5341,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 1,
+      "iteration": 25,
+      "latencyMs": 12.7372,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 1,
+      "latencyMs": 2.2977,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 2,
+      "latencyMs": 9.4284,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 3,
+      "latencyMs": 4.7176,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 4,
+      "latencyMs": 6.7443,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 5,
+      "latencyMs": 10.152,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 6,
+      "latencyMs": 7.6251,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 7,
+      "latencyMs": 8.226,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 8,
+      "latencyMs": 9.9084,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 9,
+      "latencyMs": 6.9939,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 10,
+      "latencyMs": 2.2646,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 11,
+      "latencyMs": 12.3577,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 12,
+      "latencyMs": 14.7556,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 13,
+      "latencyMs": 49.585,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 14,
+      "latencyMs": 16.2601,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 15,
+      "latencyMs": 3.4925,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 16,
+      "latencyMs": 20.4328,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 17,
+      "latencyMs": 10.6736,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 18,
+      "latencyMs": 15.1434,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 19,
+      "latencyMs": 11.8598,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 20,
+      "latencyMs": 29.9692,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 21,
+      "latencyMs": 5.9264,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 22,
+      "latencyMs": 3.7889,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 23,
+      "latencyMs": 36.2187,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 24,
+      "latencyMs": 36.0986,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 1,
+      "iteration": 25,
+      "latencyMs": 29.653,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 1,
+      "latencyMs": 27.4959,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 2,
+      "latencyMs": 19.6965,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 3,
+      "latencyMs": 15.7353,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 4,
+      "latencyMs": 70.3806,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 5,
+      "latencyMs": 28.3591,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 6,
+      "latencyMs": 9.5426,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 7,
+      "latencyMs": 41.5781,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 8,
+      "latencyMs": 31.2086,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 9,
+      "latencyMs": 11.3741,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 10,
+      "latencyMs": 9.7092,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 11,
+      "latencyMs": 30.3383,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 12,
+      "latencyMs": 20.0971,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 13,
+      "latencyMs": 14.5748,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 14,
+      "latencyMs": 15.3103,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 15,
+      "latencyMs": 5.376,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 16,
+      "latencyMs": 26.3373,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 17,
+      "latencyMs": 6.4558,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 18,
+      "latencyMs": 17.4742,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 19,
+      "latencyMs": 14.0466,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 20,
+      "latencyMs": 15.3386,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 21,
+      "latencyMs": 32.3306,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 22,
+      "latencyMs": 21.5752,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 23,
+      "latencyMs": 8.7622,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 24,
+      "latencyMs": 15.6977,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 2,
+      "iteration": 25,
+      "latencyMs": 4.826,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 1,
+      "latencyMs": 13.5371,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 2,
+      "latencyMs": 8.56,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 3,
+      "latencyMs": 12.558,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 4,
+      "latencyMs": 4.0708,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 5,
+      "latencyMs": 3.3914,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 6,
+      "latencyMs": 8.0942,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 7,
+      "latencyMs": 6.2656,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 8,
+      "latencyMs": 14.6752,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 9,
+      "latencyMs": 9.2306,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 10,
+      "latencyMs": 55.0007,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 11,
+      "latencyMs": 15.5396,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 12,
+      "latencyMs": 6.2634,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 13,
+      "latencyMs": 5.969,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 14,
+      "latencyMs": 5.4563,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 15,
+      "latencyMs": 21.9171,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 16,
+      "latencyMs": 8.485,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 17,
+      "latencyMs": 15.6074,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 18,
+      "latencyMs": 10.7506,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 19,
+      "latencyMs": 8.0583,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 20,
+      "latencyMs": 14.7373,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 21,
+      "latencyMs": 4.9925,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 22,
+      "latencyMs": 10.1066,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 23,
+      "latencyMs": 3.7325,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 24,
+      "latencyMs": 3.5864,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 2,
+      "iteration": 25,
+      "latencyMs": 2.2137,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 1,
+      "latencyMs": 10.7715,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 2,
+      "latencyMs": 7.8206,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 3,
+      "latencyMs": 6.2732,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 4,
+      "latencyMs": 5.8646,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 5,
+      "latencyMs": 5.6495,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 6,
+      "latencyMs": 9.182,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 7,
+      "latencyMs": 21.5724,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 8,
+      "latencyMs": 5.4009,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 9,
+      "latencyMs": 19.8539,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 10,
+      "latencyMs": 12.5287,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 11,
+      "latencyMs": 10.6994,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 12,
+      "latencyMs": 13.1692,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 13,
+      "latencyMs": 5.0178,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 14,
+      "latencyMs": 9.0612,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 15,
+      "latencyMs": 19.9757,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 16,
+      "latencyMs": 11.5646,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 17,
+      "latencyMs": 10.1424,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 18,
+      "latencyMs": 22.0989,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 19,
+      "latencyMs": 4.1189,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 20,
+      "latencyMs": 16.0525,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 21,
+      "latencyMs": 8.7019,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 22,
+      "latencyMs": 3.2467,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 23,
+      "latencyMs": 29.5352,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 24,
+      "latencyMs": 30.6835,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 3,
+      "iteration": 25,
+      "latencyMs": 3.9971,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 1,
+      "latencyMs": 4.8821,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 2,
+      "latencyMs": 36.2209,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 3,
+      "latencyMs": 22.6031,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 4,
+      "latencyMs": 10.357,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 5,
+      "latencyMs": 85.1764,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 6,
+      "latencyMs": 56.4501,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 7,
+      "latencyMs": 32.1918,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 8,
+      "latencyMs": 34.3647,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 9,
+      "latencyMs": 25.2053,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 10,
+      "latencyMs": 9.1706,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 11,
+      "latencyMs": 10.1584,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 12,
+      "latencyMs": 44.7533,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 13,
+      "latencyMs": 47.4853,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 14,
+      "latencyMs": 4.0888,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 15,
+      "latencyMs": 7.9382,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 16,
+      "latencyMs": 18.0002,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 17,
+      "latencyMs": 112.1649,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 18,
+      "latencyMs": 178.7602,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 19,
+      "latencyMs": 207.512,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 20,
+      "latencyMs": 378.2916,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 21,
+      "latencyMs": 118.2054,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 22,
+      "latencyMs": 183.679,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 23,
+      "latencyMs": 39.749,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 24,
+      "latencyMs": 40.7997,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 3,
+      "iteration": 25,
+      "latencyMs": 37.4791,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 1,
+      "latencyMs": 24.2302,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 2,
+      "latencyMs": 44.3406,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 3,
+      "latencyMs": 20.2191,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 4,
+      "latencyMs": 14.2826,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 5,
+      "latencyMs": 18.4517,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 6,
+      "latencyMs": 16.6106,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 7,
+      "latencyMs": 10.902,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 8,
+      "latencyMs": 7.5044,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 9,
+      "latencyMs": 17.3863,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 10,
+      "latencyMs": 114.3156,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 11,
+      "latencyMs": 153.6387,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 12,
+      "latencyMs": 40.1422,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 13,
+      "latencyMs": 33.554,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 14,
+      "latencyMs": 36.0083,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 15,
+      "latencyMs": 12.5161,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 16,
+      "latencyMs": 18.0073,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 17,
+      "latencyMs": 26.5132,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 18,
+      "latencyMs": 8.7179,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 19,
+      "latencyMs": 31.5237,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 20,
+      "latencyMs": 9.2849,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 21,
+      "latencyMs": 5.4338,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 22,
+      "latencyMs": 12.1368,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 23,
+      "latencyMs": 9.4194,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 24,
+      "latencyMs": 1.8427,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "gRPC",
+      "round": 4,
+      "iteration": 25,
+      "latencyMs": 9.8756,
+      "responseBytes": 4817,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 1,
+      "latencyMs": 3.4625,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 2,
+      "latencyMs": 2.7195,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 3,
+      "latencyMs": 2.5803,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 4,
+      "latencyMs": 7.6207,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 5,
+      "latencyMs": 20.2294,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 6,
+      "latencyMs": 9.6621,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 7,
+      "latencyMs": 6.0451,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 8,
+      "latencyMs": 3.0635,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 9,
+      "latencyMs": 5.7614,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 10,
+      "latencyMs": 10.8651,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 11,
+      "latencyMs": 4.4338,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 12,
+      "latencyMs": 6.7149,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 13,
+      "latencyMs": 3.9541,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 14,
+      "latencyMs": 5.1133,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 15,
+      "latencyMs": 4.6415,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 16,
+      "latencyMs": 5.1175,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 17,
+      "latencyMs": 4.2958,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 18,
+      "latencyMs": 5.5412,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 19,
+      "latencyMs": 5.9245,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 20,
+      "latencyMs": 3.3423,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 21,
+      "latencyMs": 3.5157,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 22,
+      "latencyMs": 7.3175,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 23,
+      "latencyMs": 2.8073,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 24,
+      "latencyMs": 9.7798,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    },
+    {
+      "protocol": "REST",
+      "round": 4,
+      "iteration": 25,
+      "latencyMs": 7.0305,
+      "responseBytes": 9992,
+      "error": null,
+      "success": true
+    }
+  ],
+  "valid": true
+}

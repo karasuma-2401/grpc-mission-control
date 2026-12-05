@@ -2,6 +2,7 @@ using Grpc.Core;
 using MissionControl.Contracts;
 using MissionControl.DemoHost.Dtos;
 using MissionControl.DemoHost.Hubs;
+using MissionControl.BenchmarkRunner;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +36,12 @@ builder.Services.AddGrpcClient<
 
 // Register SignalR.
 builder.Services.AddSignalR();
+
+builder.Services.AddSingleton(
+    new BenchmarkEngine(
+        new Uri(grpcServiceUrl)
+    )
+);
 
 var app = builder.Build();
 
@@ -86,6 +93,11 @@ app.MapPost(
     )
 );
 
+app.MapPost(
+    "/api/benchmark/run",
+    RunBenchmark
+);
+
 // Streaming gateway.
 app.MapHub<TelemetryHub>("/hubs/telemetry");
 
@@ -129,6 +141,55 @@ static async Task<IResult> InvokeUnary(
             statusCode: httpStatus,
             title: $"gRPC: {ex.StatusCode}",
             detail: ex.Status.Detail
+        );
+    }
+}
+
+static async Task<IResult> RunBenchmark(
+    int count,
+    BenchmarkEngine runner,
+    CancellationToken cancellationToken)
+{
+    if (!BenchmarkData.IsSupported(count))
+    {
+        return Results.BadRequest(
+            new
+            {
+                message =
+                    "Supported counts: 100, 1000, 10000."
+            }
+        );
+    }
+
+    try
+    {
+        var report = await runner.RunAsync(
+            count,
+            cancellationToken
+        );
+
+        return Results.Ok(report);
+    }
+    catch (BenchmarkBusyException ex)
+    {
+        return Results.Problem(
+            title: "Benchmark busy",
+
+            detail: ex.Message,
+
+            statusCode:
+                StatusCodes.Status409Conflict
+        );
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.Problem(
+            title: "Benchmark execution failed",
+
+            detail: ex.Message,
+
+            statusCode:
+                StatusCodes.Status502BadGateway
         );
     }
 }

@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MissionControl.Contracts\MissionControl.Contracts.csproj" />
+    <ProjectReference Include="..\MissionControl.BenchmarkRunner\MissionControl.BenchmarkRunner.csproj" />
   </ItemGroup>
 
   <ItemGroup>

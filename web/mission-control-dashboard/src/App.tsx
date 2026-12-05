@@ -10,6 +10,8 @@ import BidirectionalStreamingLab from "./BidirectionalStreamingLab";
 
 import DataTransferLab from "./DataTransferLab";
 
+import PerformanceLab from "./PerformanceLab";
+
 export default function App() {
   const [page, setPage] = useState<LabPage>("unary");
 
@@ -28,6 +30,8 @@ export default function App() {
       {page === "data-transfer" && (
         <DataTransferLab key="data-transfer" initialMode="oversized-unary" />
       )}
+
+      {page === "performance" && <PerformanceLab />}
     </LabShell>
   );
 }

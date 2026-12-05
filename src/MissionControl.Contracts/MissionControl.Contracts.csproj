@@ -18,6 +18,7 @@
   <ItemGroup>
     <Protobuf Include="Protos/robot.proto" GrpcServices="Both" />
     <Protobuf Include="Protos/transfer.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos/benchmark.proto" GrpcServices="Both" />
     <PackageReference Update="Grpc.Tools" PrivateAssets="all" />
 </ItemGroup>
 

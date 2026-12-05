@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package missionControl.v1;
+
+option csharp_namespace = "MissionControl.Contracts";
+
+service BenchmarkService {
+    rpc GetRobotBatch (BenchmarkRequest) 
+        returns (BenchmarkReply);
+}
+
+message BenchmarkRequest {
+    int32 count = 1;
+  
+}
+
+message BenchmarkRobotRecord {
+    string robot_id = 1;
+    double x = 2;
+    double y = 3;
+    double speed = 4;
+    int32 battery_percent = 5;
+    string status = 6;
+    int64 sequence = 7;
+}
+
+message BenchmarkReply {
+    // repeated allow a fieled include many same type element
+    repeated BenchmarkRobotRecord records = 1;
+}
+
+

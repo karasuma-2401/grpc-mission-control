@@ -5,7 +5,8 @@ export type LabPage =
   | "server-streaming"
   | "bidirectional-streaming"
   | "client-streaming"
-  | "data-transfer";
+  | "data-transfer"
+  | "performance";
 
 type LabShellProps = {
   children: ReactNode;
@@ -45,6 +46,7 @@ const experimentItems: {
   },
   {
     label: "Performance Lab",
+    page: "performance",
   },
 ];
 
@@ -183,7 +185,7 @@ export default function LabShell({
           >
             <p className="text-xs font-bold">DEVELOPMENT PHASE</p>
 
-            <p className="mt-2 text-sm text-muted">P4 · Data Transfer</p>
+            <p className="mt-2 text-sm text-muted">P5 · Performance Lab</p>
           </div>
         </aside>
 
