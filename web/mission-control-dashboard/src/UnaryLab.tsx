@@ -4,6 +4,10 @@ import { getRobotSnapshot, type SnapshotResult } from "./api/robots";
 
 import UnaryDiagram from "./components/rpc/UnaryDiagram";
 import RobotSnapshotPanel from "./components/robot/RobotSnapshotPanel";
+import Button from "./components/ui/Button";
+import LabIntro from "./components/ui/LabIntro";
+import Panel from "./components/ui/Panel";
+import LessonSteps from "./components/learning/LessonSteps";
 
 type RpcState =
   | { phase: "idle" }
@@ -72,24 +76,15 @@ export default function UnaryLab() {
     >
       {/* Main experiment area */}
       <div className="min-w-0 space-y-5">
-        <section
-          className="rounded-panel border
-                              border-line bg-surface
-                              p-5 shadow-paper"
-        >
-          <p className="text-xs font-semibold text-muted">
-            01. Communication / Unary RPC
-          </p>
-
-          <h2 className="mt-2 text-3xl font-bold">Unary RPC</h2>
-
-          <p className="mt-2 text-sm leading-6 text-muted">
-            Một yêu cầu, một phản hồi. Quan sát cách gRPC Client lấy trạng thái
-            hiện tại của robot.
-          </p>
+        <Panel>
+          <LabIntro
+            chapter="02 / COMMUNICATION"
+            title="Unary RPC"
+            description="Một yêu cầu, một phản hồi. Quan sát cách gRPC Client lấy trạng thái hiện tại của robot."
+          />
 
           <div className="my-5">
-            <UnaryDiagram pending={pending} />
+            <UnaryDiagram phase={rpcState.phase} />
 
             <p className="mt-2 text-xs text-muted">
               Sơ đồ minh họa giao tiếp native gRPC giữa hai ứng dụng .NET.
@@ -101,36 +96,17 @@ export default function UnaryLab() {
             className="flex flex-wrap
                             items-center gap-3"
           >
-            <button
-              type="button"
-              onClick={handleGetSnapshot}
-              disabled={pending}
-              className="rounded-lg border border-ink
-                           bg-sage px-5 py-3 text-sm
-                           font-bold shadow-hard
-                           transition-all
-                           hover:-translate-y-0.5
-                           active:translate-y-0.75
-                           active:shadow-none
-                           disabled:cursor-not-allowed
-                           disabled:opacity-60
-                           disabled:transform-none"
-            >
+            <Button onClick={handleGetSnapshot} disabled={pending}>
               {pending ? "Requesting..." : "Get Snapshot"}
-            </button>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={handleClear}
               disabled={pending}
-              className="rounded-lg border border-line
-                           bg-paper px-4 py-3 text-sm
-                           transition-colors
-                           hover:bg-lavender
-                           disabled:opacity-50"
             >
               Clear
-            </button>
+            </Button>
 
             <span
               role="status"
@@ -172,19 +148,17 @@ export default function UnaryLab() {
               </p>
             </div>
           )}
-        </section>
+        </Panel>
 
         <RobotSnapshotPanel robot={robot} />
+
+        <LessonSteps kind="unary" />
       </div>
 
       {/* Explanation sidebar */}
       <aside className="space-y-5">
         {/* How it works */}
-        <section
-          className="rounded-panel border
-                              border-line bg-surface
-                              p-5 shadow-paper"
-        >
+        <Panel>
           <h3 className="text-xs font-bold tracking-wider">HOW IT WORKS</h3>
 
           <h4 className="mt-4 text-lg font-bold">Một cuộc gọi đơn giản</h4>
@@ -211,14 +185,10 @@ export default function UnaryLab() {
               lấy hoặc cập nhật dữ liệu trong một lần gọi.
             </p>
           </div>
-        </section>
+        </Panel>
 
         {/* Protobuf contract */}
-        <section
-          className="rounded-panel border
-                              border-line bg-surface
-                              p-5 shadow-paper"
-        >
+        <Panel>
           <h3 className="text-xs font-bold tracking-wider">
             PROTOBUF CONTRACT
           </h3>
@@ -241,14 +211,10 @@ export default function UnaryLab() {
               {");"}
             </code>
           </pre>
-        </section>
+        </Panel>
 
         {/* Expected messages */}
-        <section
-          className="rounded-panel border
-                              border-line bg-surface
-                              p-5 shadow-paper"
-        >
+        <Panel>
           <h3 className="text-xs font-bold tracking-wider">
             EXPECTED MESSAGES
           </h3>
@@ -277,14 +243,10 @@ export default function UnaryLab() {
             Số message theo mô hình Unary khi thành công, không phải bộ đếm
             network thực tế.
           </p>
-        </section>
+        </Panel>
 
         {/* Architecture */}
-        <section
-          className="rounded-panel border
-                              border-line bg-surface
-                              p-5 shadow-paper"
-        >
+        <Panel>
           <h3 className="text-xs font-bold tracking-wider">ARCHITECTURE</h3>
 
           <div className="mt-4 space-y-2 text-center">
@@ -316,7 +278,7 @@ export default function UnaryLab() {
               ASP.NET Core DemoService
             </div>
           </div>
-        </section>
+        </Panel>
       </aside>
     </div>
   );

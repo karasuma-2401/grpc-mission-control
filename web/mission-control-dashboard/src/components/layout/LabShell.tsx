@@ -1,12 +1,16 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+
+import Button from "../ui/Button";
 
 export type LabPage =
+  | "home"
   | "unary"
   | "server-streaming"
-  | "bidirectional-streaming"
   | "client-streaming"
+  | "bidirectional-streaming"
   | "data-transfer"
-  | "performance";
+  | "performance"
+  | "protobuf";
 
 type LabShellProps = {
   children: ReactNode;
@@ -14,39 +18,36 @@ type LabShellProps = {
   onNavigate: (page: LabPage) => void;
 };
 
-const rpcItems: {
-  label: string;
-  page?: LabPage;
+const groups: {
+  title: string;
+  items: {
+    page: LabPage;
+    label: string;
+    number: string;
+  }[];
 }[] = [
   {
-    label: "Unary RPC",
-    page: "unary",
+    title: "01 / GET STARTED",
+    items: [
+      { page: "home", label: "Overview", number: "00" },
+      { page: "protobuf", label: "Protobuf Inspector", number: "01" },
+    ],
   },
   {
-    label: "Server Streaming",
-    page: "server-streaming",
+    title: "02 / COMMUNICATION",
+    items: [
+      { page: "unary", label: "Unary RPC", number: "01" },
+      { page: "server-streaming", label: "Server Streaming", number: "02" },
+      { page: "client-streaming", label: "Client Streaming", number: "03" },
+      { page: "bidirectional-streaming", label: "Bidirectional", number: "04" },
+    ],
   },
   {
-    label: "Client Streaming",
-    page: "client-streaming",
-  },
-  {
-    label: "Bidirectional Streaming",
-    page: "bidirectional-streaming",
-  },
-];
-
-const experimentItems: {
-  label: string;
-  page?: LabPage;
-}[] = [
-  {
-    label: "Data Transfer Lab",
-    page: "data-transfer",
-  },
-  {
-    label: "Performance Lab",
-    page: "performance",
+    title: "03 / EXPERIMENTS",
+    items: [
+      { page: "data-transfer", label: "Data Transfer Lab", number: "01" },
+      { page: "performance", label: "Performance Lab", number: "02" },
+    ],
   },
 ];
 
@@ -55,142 +56,135 @@ export default function LabShell({
   page,
   onNavigate,
 }: LabShellProps) {
+  const [presentation, setPresentation] = useState(false);
+
   return (
-    <div className="min-h-screen bg-paper font-mono text-ink">
-      {/* Header */}
-      <header className="border-b border-line bg-surface">
+    <div
+      className={`min-h-screen bg-paper
+      ${presentation ? "presentation" : ""}`}
+    >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only
+                   focus:absolute focus:z-50
+                   focus:bg-sage focus:p-3"
+      >
+        Skip to content
+      </a>
+
+      <header
+        className="sticky top-0 z-30
+                         border-b border-line
+                         bg-surface/95 backdrop-blur-sm"
+      >
         <div
           className="mx-auto flex max-w-[1600px]
-                        flex-wrap items-center justify-between
-                        gap-4 px-6 py-4"
+                        flex-wrap items-center
+                        justify-between gap-3
+                        px-4 py-3 sm:px-8"
         >
-          <div className="flex items-center gap-3">
-            <div
-              className="flex size-10 items-center
-                            justify-center rounded-lg
-                            border border-ink bg-lavender
-                            text-sm font-bold shadow-hard"
+          <button
+            type="button"
+            onClick={() => onNavigate("home")}
+            className="flex items-center gap-3
+                       text-left"
+          >
+            <span
+              className="grid size-11
+                             place-items-center
+                             rounded-lg border
+                             border-ink bg-sage
+                             font-mono font-bold
+                             shadow-hard"
             >
               gR
-            </div>
+            </span>
 
-            <div>
-              <h1 className="text-lg font-bold">gRPC Mission Control</h1>
+            <span>
+              <span className="block text-lg font-bold">mission/control.</span>
 
-              <p className="text-xs text-muted">
-                Interactive .NET Learning Lab
-              </p>
-            </div>
-          </div>
+              <span className="block text-xs text-muted">
+                An interactive guide to gRPC
+              </span>
+            </span>
+          </button>
 
-          <span
-            className="rounded-lg border border-ink
-                           bg-sage px-3 py-2 text-xs
-                           font-semibold shadow-hard"
+          <Button
+            variant="secondary"
+            aria-pressed={presentation}
+            onClick={() => setPresentation((p) => !p)}
           >
-            SE310 · gRPC in .NET
-          </span>
+            {presentation ? "Exit Presentation" : "Presentation Mode"}
+          </Button>
         </div>
       </header>
 
       <div
-        className="mx-auto grid max-w-[1600px]
-                      gap-5 p-4
-                      lg:grid-cols-[230px_minmax(0,1fr)]
-                      lg:p-6"
+        className={`mx-auto grid max-w-[1600px]
+                      gap-6 p-4 sm:p-8
+        ${presentation ? "grid-cols-1" : "lg:grid-cols-[220px_minmax(0,1fr)]"}`}
       >
-        {/* Sidebar */}
         <aside
-          className="rounded-panel border border-line
-                          bg-surface p-4 shadow-paper"
+          className={
+            presentation ? "hidden" : "lg:sticky lg:top-24 lg:self-start"
+          }
         >
-          <h2
-            className="mb-6 text-sm font-bold
-                         tracking-wider"
-          >
-            EXPLORER
-          </h2>
-
-          <nav aria-label="Các bài thực hành gRPC">
-            <p className="mb-3 text-xs font-bold text-muted">
-              01. COMMUNICATION
-            </p>
-
-            <div className="space-y-2">
-              {rpcItems.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  disabled={!item.page}
-                  aria-current={item.page === page ? "page" : undefined}
-                  onClick={() => {
-                    if (item.page) {
-                      onNavigate(item.page);
-                    }
-                  }}
-                  className={`flex w-full items-center
-                justify-between gap-2 rounded-lg
-                px-3 py-3 text-left text-sm ${
-                  item.page === page
-                    ? "border border-ink bg-sage font-semibold shadow-hard"
-                    : item.page
-                      ? "text-ink hover:bg-paper"
-                      : "cursor-not-allowed text-muted opacity-60"
-                }`}
+          <nav aria-label="Course navigation" className="space-y-6">
+            {groups.map((group) => (
+              <section key={group.title}>
+                <p
+                  className="mb-3 font-mono
+                              text-[11px]
+                              font-bold tracking-wider
+                              text-muted"
                 >
-                  <span>{item.label}</span>
+                  {group.title}
+                </p>
 
-                  {!item.page && <span className="text-[10px]">SOON</span>}
-                </button>
-              ))}
-            </div>
+                <div className="space-y-1">
+                  {group.items.map((item) => (
+                    <button
+                      key={item.page}
+                      type="button"
+                      aria-current={item.page === page ? "page" : undefined}
+                      onClick={() => onNavigate(item.page)}
+                      className={`flex w-full
+                        items-center gap-3
+                        rounded-lg border px-3 py-3
+                        text-left text-sm
+                        ${
+                          item.page === page
+                            ? "border-ink bg-sage font-bold shadow-hard"
+                            : "border-transparent hover:border-line hover:bg-surface"
+                        }`}
+                    >
+                      <span
+                        className="font-mono
+                                       text-xs text-muted"
+                      >
+                        {item.number}
+                      </span>
 
-            <div className="my-6 border-t border-line" />
-
-            <p className="mb-3 text-xs font-bold text-muted">02. EXPERIMENTS</p>
-
-            <div className="space-y-2">
-              {experimentItems.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  disabled={!item.page}
-                  aria-current={item.page === page ? "page" : undefined}
-                  onClick={() => {
-                    if (item.page) {
-                      onNavigate(item.page);
-                    }
-                  }}
-                  className={`flex w-full items-center
-                justify-between gap-2 rounded-lg
-                px-3 py-3 text-left text-sm ${
-                  item.page === page
-                    ? "border border-ink bg-sage font-semibold shadow-hard"
-                    : item.page
-                      ? "text-ink hover:bg-paper"
-                      : "cursor-not-allowed text-muted opacity-60"
-                }`}
-                >
-                  <span>{item.label}</span>
-
-                  {!item.page && <span className="text-[10px]">SOON</span>}
-                </button>
-              ))}
-            </div>
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
           </nav>
 
           <div
-            className="mt-8 rounded-lg border
-                          border-line bg-paper p-3"
+            className="mt-8 border-t
+                          border-line pt-4
+                          font-mono text-xs text-muted"
           >
-            <p className="text-xs font-bold">DEVELOPMENT PHASE</p>
-
-            <p className="mt-2 text-sm text-muted">P5 · Performance Lab</p>
+            SE310 · .NET Learning Lab
           </div>
         </aside>
 
-        {/* Main content */}
-        <main className="min-w-0">{children}</main>
+        <main id="main-content" className="min-w-0">
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -18,4 +18,82 @@
   --shadow-paper: 0px 3px 8px #27251f0d;
 
   --radius-panel: 12px;
+
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-body: "Segoe UI", system-ui, sans-serif;
+
+  --color-request: #a76127;
+  --color-response: #658c43;
+  --color-ack: #8062a4;
+
+  --shadow-hard-lg: 4px 5px 0px #27251f;
+}
+
+@layer base {
+  body {
+    @apply m-0 bg-paper text-ink antialiased font-body;
+  }
+
+  button {
+    @apply cursor-pointer;
+  }
+
+  button:disabled {
+    @apply cursor-not-allowed;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-sage-dark;
+  }
+
+  ::selection {
+    @apply bg-sage text-ink;
+  }
+}
+.presentation main .text-xs {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.presentation main .text-sm {
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+@keyframes packet-out {
+  from {
+    transform: translateX(-112px);
+    opacity: 0.35;
+  }
+
+  to {
+    transform: translateX(112px);
+    opacity: 1;
+  }
+}
+
+@keyframes packet-in {
+  from {
+    transform: translateX(112px);
+    opacity: 0.35;
+  }
+
+  to {
+    transform: translateX(-112px);
+    opacity: 1;
+  }
+}
+
+.packet-out {
+  animation: packet-out 200ms ease-out both;
+}
+
+.packet-in {
+  animation: packet-in 200ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .packet-out,
+  .packet-in {
+    animation: none;
+  }
 }

@@ -5,21 +5,10 @@ import { useRobotControl } from "./hooks/useRobotControl";
 import WarehouseMap from "./components/robot/WarehouseMap";
 
 import BidirectionalDiagram from "./components/rpc/BidirectionalDiagram";
-
-const panelClass =
-  "rounded-panel border border-line " + "bg-surface p-5 shadow-paper";
-
-const primaryButton =
-  "rounded-lg border border-ink bg-sage " +
-  "px-4 py-2.5 text-sm font-bold shadow-hard " +
-  "transition-all hover:-translate-y-0.5 " +
-  "active:translate-y-[3px] active:shadow-none " +
-  "disabled:cursor-not-allowed disabled:opacity-50";
-
-const secondaryButton =
-  "rounded-lg border border-ink bg-paper " +
-  "px-4 py-2.5 text-sm font-medium " +
-  "hover:bg-lavender disabled:opacity-50";
+import Button from "./components/ui/Button";
+import LabIntro from "./components/ui/LabIntro";
+import Panel from "./components/ui/Panel";
+import LessonSteps from "./components/learning/LessonSteps";
 
 const controlActions: ControlAction[] = ["Start", "Pause", "Resume", "Reset"];
 
@@ -104,17 +93,12 @@ export default function BidirectionalStreamingLab() {
     >
       {/* Main workspace */}
       <div className="min-w-0 space-y-5">
-        <section className={panelClass}>
-          <p className="text-xs font-bold text-muted">
-            03. Communication / Bidirectional Streaming
-          </p>
-
-          <h2 className="mt-2 text-3xl font-bold">Bidirectional Streaming</h2>
-
-          <p className="mt-2 text-sm leading-6 text-muted">
-            Gửi lệnh điều khiển và nhận telemetry liên tục trên cùng một gRPC
-            call.
-          </p>
+        <Panel>
+          <LabIntro
+            chapter="02 / COMMUNICATION"
+            title="Bidirectional Streaming"
+            description="Gửi lệnh điều khiển và nhận telemetry liên tục trên cùng một gRPC call."
+          />
 
           <div className="my-5">
             <BidirectionalDiagram
@@ -134,37 +118,30 @@ export default function BidirectionalStreamingLab() {
             className="flex flex-wrap
                           items-center gap-3"
           >
-            <button
-              type="button"
-              className={primaryButton}
+            <Button
               disabled={control.active}
               onClick={() => {
                 void control.openSession();
               }}
             >
               Open Session
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              className={secondaryButton}
+            <Button
+              variant="secondary"
               disabled={!control.canSend}
               onClick={control.endSession}
             >
               End Session
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              className="rounded-lg border
-                         border-red-700 bg-rose
-                         px-4 py-2.5 text-sm
-                         disabled:opacity-50"
+            <Button
+              variant="danger"
               disabled={!control.active}
               onClick={control.cancelSession}
             >
               Cancel
-            </button>
+            </Button>
 
             <span
               role="status"
@@ -191,10 +168,10 @@ export default function BidirectionalStreamingLab() {
               {control.error}
             </div>
           )}
-        </section>
+        </Panel>
 
         {/* Robot simulation */}
-        <section className={panelClass}>
+        <Panel>
           <div
             className="mb-4 flex flex-wrap
                           items-center justify-between gap-2"
@@ -206,18 +183,17 @@ export default function BidirectionalStreamingLab() {
             </span>
           </div>
 
-          <WarehouseMap robot={robot} />
+          <WarehouseMap robot={robot} live={control.phase === "open"} />
 
           {/* Robot commands */}
           <div className="mt-5 flex flex-wrap gap-3">
             {controlActions.map((action) => (
-              <button
+              <Button
                 key={action}
-                type="button"
-                className={
+                variant={
                   action === "Start" || action === "Resume"
-                    ? primaryButton
-                    : secondaryButton
+                    ? "primary"
+                    : "secondary"
                 }
                 disabled={!control.canSend}
                 onClick={() => {
@@ -225,7 +201,7 @@ export default function BidirectionalStreamingLab() {
                 }}
               >
                 {action}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -310,10 +286,10 @@ export default function BidirectionalStreamingLab() {
               </div>
             ))}
           </dl>
-        </section>
+        </Panel>
 
         {/* Recent events */}
-        <section className={panelClass}>
+        <Panel>
           <h3 className="font-bold">Recent gRPC Events</h3>
 
           <div className="mt-4 overflow-x-auto">
@@ -379,12 +355,14 @@ export default function BidirectionalStreamingLab() {
               </p>
             )}
           </div>
-        </section>
+        </Panel>
+
+        <LessonSteps kind="bidi" />
       </div>
 
       {/* Learning sidebar */}
       <aside className="space-y-5">
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">STREAM METRICS</h3>
 
           <div className="mt-4 grid grid-cols-2 gap-2">
@@ -415,9 +393,9 @@ export default function BidirectionalStreamingLab() {
           >
             Session ID: {control.frame?.sessionId ?? "—"}
           </p>
-        </section>
+        </Panel>
 
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">PROTOBUF CONTRACT</h3>
 
           <pre
@@ -447,9 +425,9 @@ export default function BidirectionalStreamingLab() {
               {" RobotEvent\n);"}
             </code>
           </pre>
-        </section>
+        </Panel>
 
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">HOW IT WORKS</h3>
 
           <p className="mt-4 text-sm leading-6 text-muted">
@@ -477,16 +455,16 @@ export default function BidirectionalStreamingLab() {
               <li>End Session.</li>
             </ol>
           </div>
-        </section>
+        </Panel>
 
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">STREAM COMPLETION</h3>
 
           <p className="mt-3 text-xs leading-5 text-muted">
             End Session hoàn tất chiều gửi và chờ server kết thúc chiều nhận.
             Cancel hủy toàn bộ phiên hiện tại.
           </p>
-        </section>
+        </Panel>
       </aside>
     </div>
   );

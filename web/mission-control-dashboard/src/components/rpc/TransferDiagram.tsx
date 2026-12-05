@@ -4,6 +4,7 @@ import {
   type TransferFrame,
   type TransferScenario,
 } from "../../api/transfer";
+import RpcScene from "../illustrations/RpcScene";
 
 type TransferDiagramProps = {
   scenario: TransferScenario;
@@ -38,67 +39,48 @@ export default function TransferDiagram({
                     border-line bg-paper p-4"
     >
       {/* Client / Server architecture */}
-      <div
-        className="grid items-center gap-3
-                      sm:grid-cols-[1fr_auto_1fr]"
-      >
-        <div
-          className="rounded-lg border border-ink
-                        bg-surface p-4 text-center
-                        shadow-hard"
-        >
-          <p className="font-bold">DemoHost</p>
+      <RpcScene
+        requestLabel={
+          scenario.streaming
+            ? `DataChunk · ${messagesWritten}/${plannedMessages}`
+            : "UploadUnaryRequest × 1"
+        }
+        responseLabel="UploadResult × 1"
+        active={
+          frame?.phase === "sending" || frame?.phase === "awaiting-result"
+        }
+        outgoing={
+          scenario.streaming && messagesWritten > 0
+            ? {
+                key: String(messagesWritten),
+                label: `Chunk #${messagesWritten}`,
+              }
+            : frame?.phase === "sending" && !scenario.streaming
+              ? {
+                  key: "unary-upload",
+                  label: formatBytes(dataBytes),
+                }
+              : undefined
+        }
+        incoming={
+          frame?.result
+            ? {
+                key: frame.transferId,
+                label: "Result",
+              }
+            : undefined
+        }
+        error={
+          frame?.phase === "failed"
+            ? (frame.grpcStatus ?? "Transfer failed")
+            : undefined
+        }
+      />
 
-          <p className="mt-1 text-xs text-muted">gRPC Client</p>
-
-          <div
-            className="mt-3 rounded-md
-                          border border-line
-                          bg-apricot p-3"
-          >
-            <p className="text-xs">Source payload</p>
-
-            <p className="mt-1 text-xl font-bold">{formatBytes(dataBytes)}</p>
-          </div>
-        </div>
-
-        <div className="px-2 text-center">
-          <p className="text-xs text-muted">
-            {scenario.streaming ? "stream DataChunk" : "Unary request"}
-          </p>
-
-          <p
-            className="my-1 text-3xl
-                        font-bold text-amber-800"
-          >
-            →
-          </p>
-
-          <p className="text-xs text-muted">Native gRPC</p>
-        </div>
-
-        <div
-          className="rounded-lg border border-ink
-                        bg-lavender p-4 text-center
-                        shadow-hard"
-        >
-          <p className="font-bold">DemoService</p>
-
-          <p className="mt-1 text-xs text-muted">gRPC Server</p>
-
-          <div
-            className="mt-3 rounded-md
-                          border border-line
-                          bg-surface p-3"
-          >
-            <p className="text-xs">Receive limit</p>
-
-            <p className="mt-1 text-xl font-bold">{formatBytes(serverLimit)}</p>
-
-            <p className="text-xs text-muted">Per message</p>
-          </div>
-        </div>
-      </div>
+      <p className="mt-3 font-mono text-xs text-muted">
+        Server receive limit: {formatBytes(serverLimit)}
+        {" · Per message"}
+      </p>
 
       {/* Request message visualization */}
       <section className="mt-6">

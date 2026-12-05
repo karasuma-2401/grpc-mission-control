@@ -6,22 +6,10 @@ import { useTelemetry } from "./hooks/useTelemetry";
 
 import WarehouseMap from "./components/robot/WarehouseMap";
 import StreamingDiagram from "./components/rpc/StreamingDiagram";
-
-const primaryButton =
-  "rounded-lg border border-ink bg-sage " +
-  "px-4 py-2.5 text-sm font-bold shadow-hard " +
-  "transition-all hover:-translate-y-0.5 " +
-  "active:translate-y-[3px] active:shadow-none " +
-  "disabled:cursor-not-allowed disabled:opacity-50 " +
-  "disabled:transform-none";
-
-const secondaryButton =
-  "rounded-lg border border-ink bg-paper " +
-  "px-4 py-2.5 text-sm font-medium " +
-  "hover:bg-lavender disabled:opacity-50";
-
-const panelClass =
-  "rounded-panel border border-line " + "bg-surface p-5 shadow-paper";
+import Button from "./components/ui/Button";
+import LabIntro from "./components/ui/LabIntro";
+import Panel from "./components/ui/Panel";
+import LessonSteps from "./components/learning/LessonSteps";
 
 const phaseLabels = {
   idle: "Ready",
@@ -108,16 +96,12 @@ export default function ServerStreamingLab() {
     >
       {/* Main workspace */}
       <div className="min-w-0 space-y-5">
-        <section className={panelClass}>
-          <p className="text-xs font-bold text-muted">
-            02. Communication / Server Streaming
-          </p>
-
-          <h2 className="mt-2 text-3xl font-bold">Server Streaming</h2>
-
-          <p className="mt-2 text-sm leading-6 text-muted">
-            Một yêu cầu mở đầu, nhiều phản hồi liên tục trong cùng một RPC.
-          </p>
+        <Panel>
+          <LabIntro
+            chapter="02 / COMMUNICATION"
+            title="Server Streaming"
+            description="Một request mở đầu, nhiều response liên tục trong cùng một gRPC call."
+          />
 
           <div className="my-5">
             <StreamingDiagram
@@ -133,23 +117,22 @@ export default function ServerStreamingLab() {
 
           {/* Streaming controls */}
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              className={primaryButton}
+            <Button
               disabled={telemetry.active}
               onClick={() => {
                 void telemetry.startWatching("R1");
               }}
             >
               Watch Telemetry
-            </button>
+            </Button>
 
-            <button
-              className={secondaryButton}
+            <Button
+              variant="secondary"
               disabled={!telemetry.active}
               onClick={telemetry.stopWatching}
             >
               Stop Watching
-            </button>
+            </Button>
 
             <span
               role="status"
@@ -176,10 +159,10 @@ export default function ServerStreamingLab() {
               {telemetry.error}
             </div>
           )}
-        </section>
+        </Panel>
 
         {/* Warehouse simulation */}
-        <section className={panelClass}>
+        <Panel>
           <div
             className="mb-4 flex flex-wrap
                           items-center justify-between gap-2"
@@ -193,28 +176,27 @@ export default function ServerStreamingLab() {
             </span>
           </div>
 
-          <WarehouseMap robot={robot} />
+          <WarehouseMap robot={robot} live={telemetry.phase === "watching"} />
 
           <div className="mt-5 flex flex-wrap gap-3">
-            <button
-              className={primaryButton}
+            <Button
               disabled={missionBusy}
               onClick={() => {
                 void handleMission("start");
               }}
             >
               Start Mission
-            </button>
+            </Button>
 
-            <button
-              className={secondaryButton}
+            <Button
+              variant="secondary"
               disabled={missionBusy}
               onClick={() => {
                 void handleMission("reset");
               }}
             >
               Reset Mission
-            </button>
+            </Button>
           </div>
 
           <p className="mt-3 text-xs leading-5 text-muted">
@@ -261,10 +243,10 @@ export default function ServerStreamingLab() {
               ? new Date(robot.observedAtUtc).toLocaleTimeString("vi-VN")
               : "—"}
           </p>
-        </section>
+        </Panel>
 
         {/* Message history */}
-        <section className={panelClass}>
+        <Panel>
           <h3 className="font-bold">Recent gRPC Responses</h3>
 
           <p className="mt-2 text-xs text-muted">
@@ -319,12 +301,14 @@ export default function ServerStreamingLab() {
               </p>
             )}
           </div>
-        </section>
+        </Panel>
+
+        <LessonSteps kind="server" />
       </div>
 
       {/* Learning sidebar */}
       <aside className="space-y-5">
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">STREAM METRICS</h3>
 
           <div
@@ -346,9 +330,9 @@ export default function ServerStreamingLab() {
           <p className="mt-4 break-all text-xs text-muted">
             Stream ID: {telemetry.frame?.streamId ?? "—"}
           </p>
-        </section>
+        </Panel>
 
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">PROTOBUF CONTRACT</h3>
 
           <pre
@@ -369,9 +353,9 @@ export default function ServerStreamingLab() {
               {" RobotState\n);"}
             </code>
           </pre>
-        </section>
+        </Panel>
 
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">HOW IT WORKS</h3>
 
           <p className="mt-4 text-sm leading-6 text-muted">
@@ -399,7 +383,7 @@ export default function ServerStreamingLab() {
               Robot vẫn tiếp tục hoạt động dù client ngừng theo dõi.
             </p>
           </div>
-        </section>
+        </Panel>
       </aside>
     </div>
   );

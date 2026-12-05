@@ -9,25 +9,14 @@ import {
 import { useTransfer } from "./hooks/useTransfer";
 
 import TransferDiagram from "./components/rpc/TransferDiagram";
+import Button from "./components/ui/Button";
+import LabIntro from "./components/ui/LabIntro";
+import Panel from "./components/ui/Panel";
+import LessonSteps from "./components/learning/LessonSteps";
 
 type DataTransferLabProps = {
   initialMode?: TransferMode;
 };
-
-const panelClass =
-  "rounded-panel border border-line " + "bg-surface p-5 shadow-paper";
-
-const primaryButton =
-  "rounded-lg border border-ink bg-sage " +
-  "px-4 py-2.5 text-sm font-bold shadow-hard " +
-  "transition-all hover:-translate-y-0.5 " +
-  "active:translate-y-[3px] active:shadow-none " +
-  "disabled:cursor-not-allowed disabled:opacity-50";
-
-const secondaryButton =
-  "rounded-lg border border-ink bg-paper " +
-  "px-4 py-2.5 text-sm font-medium " +
-  "hover:bg-lavender disabled:opacity-50";
 
 const phaseLabels = {
   idle: "Ready",
@@ -103,20 +92,20 @@ export default function DataTransferLab({
     >
       {/* Main experiment workspace */}
       <div className="min-w-0 space-y-5">
-        <section className={panelClass}>
-          <p className="text-xs font-bold text-muted">
-            04. Experiments / Data Transfer
-          </p>
-
-          <h2 className="mt-2 text-3xl font-bold">Data Transfer Lab</h2>
-
-          <p
-            className="mt-2 text-sm
-                        leading-6 text-muted"
-          >
-            Cùng một dữ liệu, nhiều cách truyền khác nhau. Khám phá giới hạn
-            gRPC message và Client Streaming.
-          </p>
+        <Panel>
+          <LabIntro
+            chapter={
+              initialMode === "chunked"
+                ? "02 / COMMUNICATION"
+                : "03 / EXPERIMENTS"
+            }
+            title={
+              initialMode === "chunked"
+                ? "Client Streaming"
+                : "Data Transfer Lab"
+            }
+            description="Cùng một dữ liệu, nhiều cách truyền khác nhau. Khám phá giới hạn gRPC message và Client Streaming."
+          />
 
           {/* Experiment selection */}
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -158,37 +147,30 @@ export default function DataTransferLab({
             className="flex flex-wrap
                           items-center gap-3"
           >
-            <button
-              type="button"
-              className={primaryButton}
+            <Button
               disabled={transfer.active}
               onClick={() => {
                 void transfer.runExperiment(mode);
               }}
             >
               {transfer.active ? "Running..." : "Run Experiment"}
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              className="rounded-lg border
-                         border-red-700 bg-rose
-                         px-4 py-2.5 text-sm
-                         disabled:opacity-50"
+            <Button
+              variant="danger"
               disabled={!transfer.active}
               onClick={transfer.cancel}
             >
               Cancel
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              className={secondaryButton}
+            <Button
+              variant="secondary"
               disabled={transfer.active}
               onClick={transfer.clearView}
             >
               Clear
-            </button>
+            </Button>
 
             <span role="status" className="text-xs font-semibold text-muted">
               {phaseLabels[transfer.phase]}
@@ -242,10 +224,10 @@ export default function DataTransferLab({
               </p>
             </section>
           )}
-        </section>
+        </Panel>
 
         {/* Source and server data comparison */}
-        <section className={panelClass}>
+        <Panel>
           <div
             className="flex flex-wrap
                           items-center
@@ -320,10 +302,10 @@ export default function DataTransferLab({
                 : "VERIFICATION FAILED — Data mismatch."}
             </div>
           )}
-        </section>
+        </Panel>
 
         {/* Results from actual runs */}
-        <section className={panelClass}>
+        <Panel>
           <div
             className="flex flex-wrap
                           items-center
@@ -331,14 +313,13 @@ export default function DataTransferLab({
           >
             <h3 className="font-bold">Experiment Results</h3>
 
-            <button
-              type="button"
-              className={secondaryButton}
+            <Button
+              variant="secondary"
               disabled={transfer.active}
               onClick={transfer.clearHistory}
             >
               Clear Results
-            </button>
+            </Button>
           </div>
 
           <p className="mt-2 text-xs text-muted">
@@ -424,12 +405,17 @@ export default function DataTransferLab({
               )}
             </div>
           )}
-        </section>
+        </Panel>
+
+        <LessonSteps
+          key={scenario.streaming ? "client" : "transfer"}
+          kind={scenario.streaming ? "client" : "transfer"}
+        />
       </div>
 
       {/* Learning sidebar */}
       <aside className="space-y-5">
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">TRANSFER METRICS</h3>
 
           <dl className="mt-4 space-y-3">
@@ -459,9 +445,9 @@ export default function DataTransferLab({
           <p className="mt-3 break-all text-xs text-muted">
             Transfer ID: {frame?.transferId ?? "—"}
           </p>
-        </section>
+        </Panel>
 
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">PROTOBUF CONTRACT</h3>
 
           <pre
@@ -493,9 +479,9 @@ export default function DataTransferLab({
               )}
             </code>
           </pre>
-        </section>
+        </Panel>
 
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">MESSAGE SIZE LIMIT</h3>
 
           <p className="mt-4 text-sm leading-6 text-muted">
@@ -514,9 +500,9 @@ export default function DataTransferLab({
               có giúp tránh ResourceExhausted không?
             </p>
           </div>
-        </section>
+        </Panel>
 
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">CLIENT STREAMING</h3>
 
           <p className="mt-3 text-sm leading-6 text-muted">
@@ -527,7 +513,7 @@ export default function DataTransferLab({
           <p className="mt-3 text-xs leading-5 text-muted">
             Progress là thông tin quan sát tại client, không phải ACK từ server.
           </p>
-        </section>
+        </Panel>
       </aside>
     </div>
   );

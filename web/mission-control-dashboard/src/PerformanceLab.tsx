@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Activity, Download, LoaderCircle, Play } from "lucide-react";
+import { Download, LoaderCircle, Play } from "lucide-react";
 
 import {
   exportBenchmarkJson,
@@ -14,24 +14,12 @@ import { useBenchmark } from "./hooks/useBenchmark";
 
 import MetricComparison from "./components/benchmark/MetricComparison";
 
+import LatencyExplorer from "./components/benchmark/LatencyExplorer";
+import Button from "./components/ui/Button";
+import LabIntro from "./components/ui/LabIntro";
+import Panel from "./components/ui/Panel";
+
 const datasetSizes: DatasetSize[] = [100, 1000, 10000];
-
-const panelClass =
-  "rounded-panel border border-line " + "bg-surface p-5 shadow-paper";
-
-const primaryButton =
-  "inline-flex items-center gap-2 " +
-  "rounded-lg border border-ink bg-sage " +
-  "px-4 py-3 text-sm font-bold shadow-hard " +
-  "transition-all hover:-translate-y-0.5 " +
-  "active:translate-y-[3px] active:shadow-none " +
-  "disabled:cursor-not-allowed disabled:opacity-50";
-
-const secondaryButton =
-  "inline-flex items-center gap-2 " +
-  "rounded-lg border border-ink bg-paper " +
-  "px-4 py-2 text-sm hover:bg-lavender " +
-  "disabled:opacity-50";
 
 const formatMs = (value: number) => `${value.toFixed(3)} ms`;
 
@@ -65,21 +53,12 @@ export default function PerformanceLab() {
       {/* Main workspace */}
       <div className="min-w-0 space-y-5">
         {/* Benchmark controls */}
-        <section className={panelClass}>
-          <p className="text-xs font-bold text-muted">
-            05. Experiments / Performance
-          </p>
-
-          <div className="mt-3 flex items-center gap-3">
-            <Activity size={30} className="shrink-0 text-sage-dark" />
-
-            <h2 className="text-3xl font-bold">Performance Lab</h2>
-          </div>
-
-          <p className="mt-3 text-sm leading-6 text-muted">
-            So sánh REST / JSON và gRPC / Protobuf bằng cùng một dataset, server
-            và điều kiện truyền tải.
-          </p>
+        <Panel>
+          <LabIntro
+            chapter="03 / EXPERIMENTS"
+            title="Performance Lab"
+            description="So sánh REST / JSON và gRPC / Protobuf bằng cùng một dataset, server và điều kiện truyền tải."
+          />
 
           <p className="mt-6 text-xs font-bold">DATASET SIZE</p>
 
@@ -145,9 +124,7 @@ export default function PerformanceLab() {
             className="mt-6 flex flex-wrap
                           items-center gap-3"
           >
-            <button
-              type="button"
-              className={primaryButton}
+            <Button
               disabled={benchmark.active}
               onClick={() => {
                 void benchmark.start(count);
@@ -160,28 +137,23 @@ export default function PerformanceLab() {
               )}
 
               {benchmark.active ? "Running..." : "Run Benchmark"}
-            </button>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              variant="danger"
               disabled={!benchmark.active}
               onClick={benchmark.cancel}
-              className="rounded-lg border
-                         border-red-700 bg-rose
-                         px-4 py-3 text-sm
-                         disabled:opacity-50"
             >
               Cancel
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              className={secondaryButton}
+            <Button
+              variant="secondary"
               disabled={benchmark.active}
               onClick={benchmark.clear}
             >
               Clear
-            </button>
+            </Button>
           </div>
 
           <div role="status" className="mt-4 text-xs text-muted">
@@ -205,10 +177,10 @@ export default function PerformanceLab() {
               {benchmark.error}
             </div>
           )}
-        </section>
+        </Panel>
 
         {/* Summary results */}
-        <section className={panelClass}>
+        <Panel>
           <h3 className="font-bold">Benchmark Results</h3>
 
           {!report ? (
@@ -300,31 +272,29 @@ export default function PerformanceLab() {
               )}
 
               <div className="mt-4 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  className={secondaryButton}
+                <Button
+                  variant="secondary"
                   onClick={() => exportBenchmarkJson(report)}
                 >
                   <Download size={16} />
                   JSON
-                </button>
+                </Button>
 
-                <button
-                  type="button"
-                  className={secondaryButton}
+                <Button
+                  variant="secondary"
                   onClick={() => exportBenchmarkCsv(report)}
                 >
                   <Download size={16} />
                   CSV
-                </button>
+                </Button>
               </div>
             </>
           )}
-        </section>
+        </Panel>
 
         {/* Comparative charts */}
         {report?.valid && (
-          <section className={panelClass}>
+          <Panel>
             <h3 className="font-bold">Measured Comparison</h3>
 
             <div
@@ -383,12 +353,15 @@ export default function PerformanceLab() {
                 </p>
               </div>
             )}
-          </section>
+          </Panel>
         )}
+
+        {/* Latency distribution */}
+        {report?.valid && <LatencyExplorer report={report} />}
 
         {/* Failed samples */}
         {errors.length > 0 && (
-          <section className={panelClass}>
+          <Panel>
             <h3 className="font-bold">Failed Samples ({errors.length})</h3>
 
             <div className="mt-4 space-y-2">
@@ -411,12 +384,12 @@ export default function PerformanceLab() {
             <p className="mt-3 text-xs text-muted">
               Export the full report to inspect every sample.
             </p>
-          </section>
+          </Panel>
         )}
 
         {/* Reproducibility information */}
         {report && (
-          <section className={panelClass}>
+          <Panel>
             <h3 className="font-bold">Run Information</h3>
 
             <dl
@@ -459,13 +432,13 @@ export default function PerformanceLab() {
             >
               {report.datasetSha256}
             </p>
-          </section>
+          </Panel>
         )}
       </div>
 
       {/* Learning sidebar */}
       <aside className="space-y-5">
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">SAME DATASET</h3>
 
           <div
@@ -504,9 +477,9 @@ export default function PerformanceLab() {
             Hai endpoint sử dụng cùng dữ liệu logic trên cùng một ASP.NET Core
             server.
           </p>
-        </section>
+        </Panel>
 
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">EXECUTION ORDER</h3>
 
           <div className="mt-4 space-y-2">
@@ -540,9 +513,9 @@ export default function PerformanceLab() {
             5 warm-up requests trước mỗi block. Không chạy hai protocol đồng
             thời.
           </p>
-        </section>
+        </Panel>
 
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">WHAT WE MEASURE</h3>
 
           <p className="mt-3 text-sm leading-6 text-muted">
@@ -553,9 +526,9 @@ export default function PerformanceLab() {
           <p className="mt-3 text-sm leading-6 text-muted">
             Không tính thời gian xử lý biểu đồ, giao diện hay xuất báo cáo.
           </p>
-        </section>
+        </Panel>
 
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">PROTOBUF CONTRACT</h3>
 
           <pre
@@ -572,9 +545,9 @@ export default function PerformanceLab() {
 );`}
             </code>
           </pre>
-        </section>
+        </Panel>
 
-        <section className={panelClass}>
+        <Panel>
           <h3 className="text-xs font-bold">REMEMBER</h3>
 
           <p className="mt-3 text-xs leading-5 text-muted">
@@ -582,7 +555,7 @@ export default function PerformanceLab() {
             triển khai. Không có giao thức nào luôn nhanh hơn trong mọi trường
             hợp.
           </p>
-        </section>
+        </Panel>
       </aside>
     </div>
   );

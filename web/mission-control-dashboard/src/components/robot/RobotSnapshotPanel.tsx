@@ -1,5 +1,8 @@
 import type { RobotSnapshot } from "../../api/robots";
 
+import WarehouseMap from "./WarehouseMap";
+import Panel from "../ui/Panel";
+
 type RobotSnapshotPanelProps = {
   robot: RobotSnapshot | null;
 };
@@ -33,10 +36,7 @@ export default function RobotSnapshotPanel({ robot }: RobotSnapshotPanelProps) {
   ];
 
   return (
-    <section
-      className="rounded-panel border border-line
-                        bg-surface p-5 shadow-paper"
-    >
+    <Panel>
       <div
         className="mb-4 flex flex-wrap
                       items-center justify-between gap-2"
@@ -62,70 +62,7 @@ export default function RobotSnapshotPanel({ robot }: RobotSnapshotPanelProps) {
                         rounded-lg border border-line
                         bg-paper p-2"
         >
-          <svg
-            viewBox="0 0 100 60"
-            className="w-full"
-            role="img"
-            aria-label={
-              robot
-                ? `Robot ${robot.robotId} tại ${robot.x}, ${robot.y}`
-                : "Bản đồ chưa có dữ liệu robot"
-            }
-          >
-            <defs>
-              <pattern
-                id="robot-grid"
-                width="10"
-                height="10"
-                patternUnits="userSpaceOnUse"
-              >
-                <path
-                  d="M10 0 H0 V10"
-                  fill="none"
-                  stroke="var(--color-line)"
-                  strokeWidth="0.25"
-                />
-              </pattern>
-            </defs>
-
-            <rect width="100" height="60" fill="url(#robot-grid)" />
-
-            {robot && (
-              <g transform={`translate(${robot.x} ${robot.y})`}>
-                <circle r="6" fill="var(--color-sage)" opacity="0.5" />
-
-                <rect
-                  x="-3"
-                  y="-3"
-                  width="6"
-                  height="6"
-                  rx="1.2"
-                  fill="var(--color-sage)"
-                  stroke="var(--color-ink)"
-                  strokeWidth="0.5"
-                />
-
-                <rect
-                  x="-1.4"
-                  y="-1.4"
-                  width="2.8"
-                  height="2.8"
-                  rx="0.4"
-                  fill="var(--color-ink)"
-                />
-
-                <text
-                  y="-5"
-                  textAnchor="middle"
-                  fontSize="4"
-                  fontWeight="bold"
-                  fill="var(--color-ink)"
-                >
-                  {robot.robotId}
-                </text>
-              </g>
-            )}
-          </svg>
+          <WarehouseMap robot={robot} />
 
           {!robot && (
             <div
@@ -163,10 +100,10 @@ export default function RobotSnapshotPanel({ robot }: RobotSnapshotPanelProps) {
         </dl>
       </div>
 
-      <p className="mt-4 warp-break-words text-xs text-muted">
+      <p className="mt-4 wrap-break-words text-xs text-muted">
         Observed at:{" "}
         {robot ? new Date(robot.observedAtUtc).toLocaleString("vi-VN") : "—"}
       </p>
-    </section>
+    </Panel>
   );
 }
