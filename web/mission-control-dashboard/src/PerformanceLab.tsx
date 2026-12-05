@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import { Download, LoaderCircle, Play } from "lucide-react";
 
 import {
@@ -7,29 +6,31 @@ import {
   exportBenchmarkCsv,
   type DatasetSize,
 } from "./api/benchmark";
-
-import { formatBytes } from "./api/transfer";
-
 import { useBenchmark } from "./hooks/useBenchmark";
+import { useI18n } from "./i18n/useI18n";
 
 import MetricComparison from "./components/benchmark/MetricComparison";
-
 import LatencyExplorer from "./components/benchmark/LatencyExplorer";
 import Button from "./components/ui/Button";
 import LabIntro from "./components/ui/LabIntro";
 import Panel from "./components/ui/Panel";
+import TechnicalDetails from "./components/ui/TechnicalDetails";
 
 const datasetSizes: DatasetSize[] = [100, 1000, 10000];
 
-const formatMs = (value: number) => `${value.toFixed(3)} ms`;
-
-const formatRate = (value: number) => `${value.toFixed(2)} req/s`;
-
 export default function PerformanceLab() {
+  const {
+    t,
+    formatNumber,
+    formatDecimal,
+    formatMs,
+    formatRate,
+    formatBytes,
+    formatDateTime,
+  } = useI18n();
   const [count, setCount] = useState<DatasetSize>(1000);
 
   const benchmark = useBenchmark();
-
   const report = benchmark.report;
 
   const rest = report?.rest;
@@ -45,85 +46,89 @@ export default function PerformanceLab() {
 
   const errors = report?.samples.filter((sample) => !sample.success) ?? [];
 
+  const configCards = [
+    { id: "transport", label: t("perf.config.transport"), value: "HTTP/2" },
+    { id: "security", label: t("perf.config.security"), value: "TLS" },
+    {
+      id: "concurrency",
+      label: t("perf.config.concurrency"),
+      value: formatNumber(1),
+    },
+    { id: "rounds", label: t("perf.config.rounds"), value: formatNumber(4) },
+    {
+      id: "samples",
+      label: t("perf.config.samples"),
+      value: formatNumber(100),
+    },
+    {
+      id: "compression",
+      label: t("perf.config.compression"),
+      value: t("perf.config.off"),
+    },
+  ];
+
   return (
-    <div
-      className="grid gap-5
-                    xl:grid-cols-[minmax(0,1fr)_300px]"
-    >
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
       {/* Main workspace */}
       <div className="min-w-0 space-y-5">
         {/* Benchmark controls */}
         <Panel>
           <LabIntro
-            chapter="03 / EXPERIMENTS"
-            title="Performance Lab"
-            description="So sánh REST / JSON và gRPC / Protobuf bằng cùng một dataset, server và điều kiện truyền tải."
+            chapter={t("nav.group.exp")}
+            title={t("perf.title")}
+            description={t("perf.description")}
           />
 
-          <p className="mt-6 text-xs font-bold">DATASET SIZE</p>
+          <p className="mt-6 font-mono text-xs font-bold text-muted">
+            {t("perf.datasetSize")}
+          </p>
 
           <div className="mt-3 grid grid-cols-3 gap-3">
-            {datasetSizes.map((size) => (
-              <button
-                key={size}
-                type="button"
-                disabled={benchmark.active}
-                aria-pressed={count === size}
-                onClick={() => {
-                  setCount(size);
-                  benchmark.clear();
-                }}
-                className={`rounded-lg border
-                            px-3 py-4 text-center
-                            text-sm font-bold
-                            disabled:opacity-60 ${
-                              count === size
-                                ? "border-ink bg-sage shadow-hard"
-                                : "border-line bg-paper hover:bg-lavender"
-                            }`}
-              >
-                {size.toLocaleString("en-US")}
-
-                <span
-                  className="mt-1 block
-                                 text-xs font-normal"
+            {datasetSizes.map((size) => {
+              const selected = count === size;
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  disabled={benchmark.active}
+                  aria-pressed={selected}
+                  onClick={() => {
+                    setCount(size);
+                    benchmark.clear();
+                  }}
+                  className={`rounded-lg border px-3 py-4 text-center text-sm font-bold transition-colors disabled:opacity-60 ${
+                    selected
+                      ? "border-ink bg-sage text-on-sage shadow-hard"
+                      : "border-line bg-paper text-ink hover:border-control-border hover:bg-lavender hover:text-on-lavender"
+                  }`}
                 >
-                  records
-                </span>
-              </button>
-            ))}
+                  <span className="font-mono tabular-nums">
+                    {formatNumber(size)}
+                  </span>
+
+                  <span className="mt-1 block text-xs font-normal opacity-85">
+                    {t("perf.records")}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Benchmark configuration */}
-          <div
-            className="mt-5 grid grid-cols-2
-                          gap-2 sm:grid-cols-3"
-          >
-            {[
-              ["Transport", "HTTP/2"],
-              ["Security", "TLS"],
-              ["Concurrency", "1"],
-              ["Rounds", "4"],
-              ["Samples / protocol", "100"],
-              ["Payload compression", "Off"],
-            ].map(([label, value]) => (
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {configCards.map((item) => (
               <div
-                key={label}
-                className="rounded-lg border
-                           border-line bg-paper p-3"
+                key={item.id}
+                className="rounded-lg border border-line bg-paper p-3"
               >
-                <p className="text-xs text-muted">{label}</p>
-
-                <p className="mt-2 font-bold">{value}</p>
+                <p className="text-xs text-muted">{item.label}</p>
+                <p className="mt-2 font-mono font-bold">{item.value}</p>
               </div>
             ))}
           </div>
 
           {/* Actions */}
-          <div
-            className="mt-6 flex flex-wrap
-                          items-center gap-3"
-          >
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <Button
               disabled={benchmark.active}
               onClick={() => {
@@ -131,12 +136,16 @@ export default function PerformanceLab() {
               }}
             >
               {benchmark.active ? (
-                <LoaderCircle size={18} className="motion-safe:animate-spin" />
+                <LoaderCircle
+                  size={18}
+                  aria-hidden="true"
+                  className="motion-safe:animate-spin"
+                />
               ) : (
-                <Play size={18} />
+                <Play size={18} aria-hidden="true" />
               )}
 
-              {benchmark.active ? "Running..." : "Run Benchmark"}
+              {benchmark.active ? t("common.running") : t("perf.run")}
             </Button>
 
             <Button
@@ -144,7 +153,7 @@ export default function PerformanceLab() {
               disabled={!benchmark.active}
               onClick={benchmark.cancel}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
 
             <Button
@@ -152,140 +161,129 @@ export default function PerformanceLab() {
               disabled={benchmark.active}
               onClick={benchmark.clear}
             >
-              Clear
+              {t("common.clear")}
             </Button>
           </div>
 
           <div role="status" className="mt-4 text-xs text-muted">
             {benchmark.active
-              ? "Executing warm-up and measured rounds in .NET."
+              ? t("perf.status.running")
               : benchmark.phase === "cancelled"
-                ? "Benchmark cancelled."
+                ? t("perf.status.cancelled")
                 : benchmark.phase === "completed"
-                  ? "Benchmark finished."
-                  : "Ready."}
+                  ? t("perf.status.completed")
+                  : t("perf.status.idle")}
           </div>
 
           {benchmark.error && (
             <div
               role="alert"
-              className="mt-4 wrap-break-words
-                         rounded-lg border
-                         border-red-700 bg-rose
-                         p-4 text-sm"
+              className="mt-4 wrap-break-words rounded-lg border border-danger-border bg-rose p-4 text-sm text-on-rose"
             >
-              {benchmark.error}
+              <p className="font-bold">{t("perf.errorTitle")}</p>
+              <TechnicalDetails detail={benchmark.error} />
             </div>
           )}
         </Panel>
 
         {/* Summary results */}
         <Panel>
-          <h3 className="font-bold">Benchmark Results</h3>
+          <h3 className="font-bold">{t("perf.resultsTitle")}</h3>
 
           {!report ? (
-            <div
-              className="mt-4 rounded-lg
-                            border border-dashed
-                            border-line bg-paper
-                            py-12 text-center
-                            text-sm text-muted"
-            >
-              Awaiting actual benchmark measurements.
+            <div className="mt-4 rounded-lg border border-dashed border-line bg-paper px-4 py-12 text-center text-sm text-muted">
+              {t("perf.awaiting")}
             </div>
           ) : (
             <>
               <p className="mt-2 text-xs text-muted">
-                Dataset: {report.recordCount.toLocaleString()}
-                {" records"}
+                {t("perf.datasetSummary", {
+                  count: formatNumber(report.recordCount),
+                })}
               </p>
 
-              <div
-                className="mt-4 grid gap-3
-                              sm:grid-cols-2"
-              >
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {[
                   {
+                    id: "rest",
                     name: "REST / JSON",
                     metrics: report.rest,
-                    color: "bg-apricot",
+                    color: "bg-apricot text-on-apricot",
                   },
                   {
+                    id: "grpc",
                     name: "gRPC / Protobuf",
                     metrics: report.grpc,
-                    color: "bg-sage",
+                    color: "bg-sage text-on-sage",
                   },
                 ].map((item) => (
                   <div
-                    key={item.name}
-                    className={`rounded-lg border
-                                border-line p-4
-                                ${item.color}`}
+                    key={item.id}
+                    className={`rounded-lg border border-line p-4 ${item.color}`}
                   >
                     <p className="font-bold">{item.name}</p>
 
-                    <p
-                      className="mt-3 text-3xl
-                                  font-bold tabular-nums"
-                    >
-                      {item.metrics.successful}/{item.metrics.attempts}
+                    <p className="mt-3 font-mono text-3xl font-bold tabular-nums">
+                      {formatNumber(item.metrics.successful)}/
+                      {formatNumber(item.metrics.attempts)}
                     </p>
 
-                    <p className="mt-1 text-xs">Successful requests</p>
+                    <p className="mt-1 text-xs">
+                      {t("perf.successfulRequests")}
+                    </p>
 
                     <p className="mt-3 text-xs">
-                      Errors: {item.metrics.errors}
+                      {t("perf.errorsLabel", {
+                        count: formatNumber(item.metrics.errors),
+                      })}
                     </p>
 
-                    <p className="mt-2 text-xs">
-                      Mean:{" "}
-                      {item.metrics.meanMs !== null
-                        ? formatMs(item.metrics.meanMs)
-                        : "—"}
+                    <p className="mt-2 font-mono text-xs">
+                      {t("perf.meanLabel", {
+                        value:
+                          item.metrics.meanMs !== null
+                            ? formatMs(item.metrics.meanMs)
+                            : "—",
+                      })}
                     </p>
                   </div>
                 ))}
               </div>
 
               <div
-                className={`mt-4 rounded-lg
-                            border p-3 text-sm ${
-                              report.valid
-                                ? "border-sage-dark bg-sage/40"
-                                : "border-red-700 bg-rose"
-                            }`}
+                className={`mt-4 rounded-lg border p-3 text-sm font-semibold ${
+                  report.valid
+                    ? "border-response bg-sage-soft text-response-text"
+                    : "border-danger-border bg-rose text-on-rose"
+                }`}
               >
                 {report.valid
-                  ? "VALID — All measured responses passed dataset validation."
-                  : "INVALID — Do not use this run to draw performance conclusions."}
+                  ? t("perf.validBanner")
+                  : t("perf.invalidBanner")}
               </div>
 
               {report.buildConfiguration === "Debug" && (
-                <p
-                  className="mt-3 rounded-lg
-                              border border-line
-                              bg-apricot p-3 text-xs"
-                >
-                  Runner was built in Debug mode. Use Release mode for final
-                  measurements.
+                <p className="mt-3 rounded-lg border border-request/50 bg-apricot-soft p-3 text-xs text-on-apricot">
+                  {t("perf.debugWarning")}
                 </p>
               )}
 
+              {/* Export raw untouched P5 report artifacts */}
               <div className="mt-4 flex flex-wrap gap-3">
                 <Button
                   variant="secondary"
                   onClick={() => exportBenchmarkJson(report)}
                 >
-                  <Download size={16} />
-                  JSON
+                  <Download size={16} aria-hidden="true" />
+                  {t("perf.exportJson")}
                 </Button>
 
                 <Button
                   variant="secondary"
                   onClick={() => exportBenchmarkCsv(report)}
                 >
-                  <Download size={16} />
-                  CSV
+                  <Download size={16} aria-hidden="true" />
+                  {t("perf.exportCsv")}
                 </Button>
               </div>
             </>
@@ -295,39 +293,36 @@ export default function PerformanceLab() {
         {/* Comparative charts */}
         {report?.valid && (
           <Panel>
-            <h3 className="font-bold">Measured Comparison</h3>
+            <h3 className="font-bold">{t("perf.measuredComparison")}</h3>
 
-            <div
-              className="mt-4 grid gap-4
-                            md:grid-cols-2"
-            >
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
               <MetricComparison
-                title="Serialized response size"
-                description="Lower is smaller."
+                title={t("perf.metric.sizeTitle")}
+                description={t("perf.metric.sizeDesc")}
                 rest={restBytes}
                 grpc={grpcBytes}
                 format={formatBytes}
               />
 
               <MetricComparison
-                title="Median latency (p50)"
-                description="Lower is better."
+                title={t("perf.metric.p50Title")}
+                description={t("perf.metric.lowerBetter")}
                 rest={rest?.p50Ms ?? null}
                 grpc={grpc?.p50Ms ?? null}
-                format={formatMs}
+                format={(v) => formatMs(v)}
               />
 
               <MetricComparison
-                title="Tail latency (p95)"
-                description="Lower is better."
+                title={t("perf.metric.p95Title")}
+                description={t("perf.metric.lowerBetter")}
                 rest={rest?.p95Ms ?? null}
                 grpc={grpc?.p95Ms ?? null}
-                format={formatMs}
+                format={(v) => formatMs(v)}
               />
 
               <MetricComparison
-                title="Effective request rate"
-                description="Higher is better; concurrency = 1."
+                title={t("perf.metric.rateTitle")}
+                description={t("perf.metric.rateDesc")}
                 rest={rest?.effectiveRequestsPerSecond ?? null}
                 grpc={grpc?.effectiveRequestsPerSecond ?? null}
                 format={formatRate}
@@ -335,21 +330,24 @@ export default function PerformanceLab() {
             </div>
 
             {sizeDifference !== null && (
-              <div
-                className="mt-4 rounded-lg
-                              border border-line
-                              bg-lavender p-4 text-sm"
-              >
-                <p className="font-bold">RESPONSE SIZE DIFFERENCE</p>
-
-                <p className="mt-2 leading-6">
-                  Protobuf response is {Math.abs(sizeDifference).toFixed(2)}%{" "}
-                  {sizeDifference >= 0 ? "smaller" : "larger"} than JSON in this
-                  run.
+              <div className="mt-4 rounded-lg border border-line bg-lavender p-4 text-sm text-on-lavender">
+                <p className="font-mono text-xs font-bold">
+                  {t("perf.sizeDiffTitle")}
                 </p>
 
-                <p className="mt-2 text-xs text-muted">
-                  Serialized payload only. Not total network traffic.
+                <p className="mt-2 leading-6">
+                  {t(
+                    sizeDifference >= 0
+                      ? "perf.sizeDiffSmaller"
+                      : "perf.sizeDiffLarger",
+                    {
+                      percent: formatDecimal(Math.abs(sizeDifference), 2),
+                    },
+                  )}
+                </p>
+
+                <p className="mt-2 text-xs opacity-80">
+                  {t("perf.sizeDiffNote")}
                 </p>
               </div>
             )}
@@ -362,27 +360,30 @@ export default function PerformanceLab() {
         {/* Failed samples */}
         {errors.length > 0 && (
           <Panel>
-            <h3 className="font-bold">Failed Samples ({errors.length})</h3>
+            <h3 className="font-bold">
+              {t("perf.failedSamplesTitle", {
+                count: formatNumber(errors.length),
+              })}
+            </h3>
 
             <div className="mt-4 space-y-2">
               {errors.slice(0, 5).map((sample) => (
                 <div
                   key={`${sample.protocol}-${sample.round}-${sample.iteration}`}
-                  className="wrap-break-words rounded-lg
-                             border border-line
-                             bg-rose p-3 text-xs"
+                  className="wrap-break-words rounded-lg border border-danger-border bg-rose p-3 font-mono text-xs text-on-rose"
                 >
-                  {sample.protocol} · Round {sample.round}
-                  {" · Request "}
-                  {sample.iteration}
-                  {": "}
-                  {sample.error}
+                  {t("perf.failedSampleRow", {
+                    protocol: sample.protocol,
+                    round: formatNumber(sample.round),
+                    iteration: formatNumber(sample.iteration),
+                    error: sample.error ?? "—",
+                  })}
                 </div>
               ))}
             </div>
 
             <p className="mt-3 text-xs text-muted">
-              Export the full report to inspect every sample.
+              {t("perf.exportInspectHint")}
             </p>
           </Panel>
         )}
@@ -390,46 +391,83 @@ export default function PerformanceLab() {
         {/* Reproducibility information */}
         {report && (
           <Panel>
-            <h3 className="font-bold">Run Information</h3>
+            <h3 className="font-bold">{t("perf.runInfoTitle")}</h3>
 
-            <dl
-              className="mt-4 grid gap-4
-                           text-xs sm:grid-cols-2"
-            >
+            <dl className="mt-4 grid gap-4 text-xs sm:grid-cols-2">
               {[
-                ["Run ID", report.runId],
-                ["Runtime", report.runtime],
-                ["Operating system", report.operatingSystem],
-                ["Logical processors", report.processorCount],
-                ["Build", report.buildConfiguration],
-                ["Endpoint", report.endpoint],
-                ["Started at (UTC)", report.startedAtUtc],
-                ["Dataset version", report.datasetVersion],
-                ["Transport", report.transport],
-                ["Compression", report.compression],
-                ["Warm-ups / block", report.warmupsPerBlock],
-                ["Timeout / call", `${report.callTimeoutSeconds}s`],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-muted">{label}</dt>
-
-                  <dd
-                    className="mt-1 break-all
-                                 font-medium"
-                  >
-                    {value}
+                {
+                  id: "run-id",
+                  label: t("perf.info.runId"),
+                  value: report.runId,
+                },
+                {
+                  id: "runtime",
+                  label: t("perf.info.runtime"),
+                  value: report.runtime,
+                },
+                {
+                  id: "os",
+                  label: t("perf.info.os"),
+                  value: report.operatingSystem,
+                },
+                {
+                  id: "cpu",
+                  label: t("perf.info.cpu"),
+                  value: formatNumber(report.processorCount),
+                },
+                {
+                  id: "build",
+                  label: t("perf.info.build"),
+                  value: report.buildConfiguration,
+                },
+                {
+                  id: "endpoint",
+                  label: t("perf.info.endpoint"),
+                  value: report.endpoint,
+                },
+                {
+                  id: "started",
+                  label: t("perf.info.startedAt"),
+                  value: formatDateTime(report.startedAtUtc, "utc"),
+                },
+                {
+                  id: "version",
+                  label: t("perf.info.datasetVersion"),
+                  value: report.datasetVersion,
+                },
+                {
+                  id: "transport",
+                  label: t("perf.info.transport"),
+                  value: report.transport,
+                },
+                {
+                  id: "compression",
+                  label: t("perf.info.compression"),
+                  value: report.compression,
+                },
+                {
+                  id: "warmups",
+                  label: t("perf.info.warmups"),
+                  value: formatNumber(report.warmupsPerBlock),
+                },
+                {
+                  id: "timeout",
+                  label: t("perf.info.timeout"),
+                  value: `${formatNumber(report.callTimeoutSeconds)}s`,
+                },
+              ].map((item) => (
+                <div key={item.id}>
+                  <dt className="text-muted">{item.label}</dt>
+                  <dd className="mt-1 break-all font-mono font-medium">
+                    {item.value}
                   </dd>
                 </div>
               ))}
             </dl>
 
-            <p className="mt-5 text-xs text-muted">Dataset SHA-256</p>
+            <p className="mt-5 text-xs text-muted">{t("perf.info.sha256")}</p>
 
-            <p
-              className="mt-2 break-all rounded-lg
-                          border border-line
-                          bg-paper p-3 text-xs"
-            >
+            <p className="mt-2 break-all rounded-lg border border-line bg-paper p-3 font-mono text-xs text-ink">
               {report.datasetSha256}
             </p>
           </Panel>
@@ -439,67 +477,54 @@ export default function PerformanceLab() {
       {/* Learning sidebar */}
       <aside className="space-y-5">
         <Panel>
-          <h3 className="text-xs font-bold">SAME DATASET</h3>
+          <h3 className="font-mono text-xs font-bold tracking-wider text-muted">
+            {t("perf.sidebar.sameDataset")}
+          </h3>
 
-          <div
-            className="mt-4 rounded-lg border
-                          border-ink bg-paper
-                          p-3 text-center"
-          >
-            {count.toLocaleString()} robot records
+          <div className="mt-4 rounded-lg border border-ink bg-paper p-3 text-center font-mono text-sm font-bold">
+            {t("perf.sidebar.recordsCount", { count: formatNumber(count) })}
           </div>
 
-          <p className="my-2 text-center text-muted">↓</p>
+          <p className="my-2 text-center text-muted" aria-hidden="true">
+            ↓
+          </p>
 
           <div className="grid grid-cols-2 gap-2">
-            <div
-              className="rounded-lg border
-                            border-line bg-apricot
-                            p-3 text-center text-xs"
-            >
+            <div className="rounded-lg border border-line bg-apricot p-3 text-center text-xs text-on-apricot">
               <p className="font-bold">REST</p>
-
-              <p className="mt-2">JSON</p>
+              <p className="mt-1.5 font-mono">JSON</p>
             </div>
 
-            <div
-              className="rounded-lg border
-                            border-line bg-sage
-                            p-3 text-center text-xs"
-            >
+            <div className="rounded-lg border border-line bg-sage p-3 text-center text-xs text-on-sage">
               <p className="font-bold">gRPC</p>
-
-              <p className="mt-2">Protobuf</p>
+              <p className="mt-1.5 font-mono">Protobuf</p>
             </div>
           </div>
 
           <p className="mt-4 text-xs leading-5 text-muted">
-            Hai endpoint sử dụng cùng dữ liệu logic trên cùng một ASP.NET Core
-            server.
+            {t("perf.sidebar.sameDatasetNote")}
           </p>
         </Panel>
 
         <Panel>
-          <h3 className="text-xs font-bold">EXECUTION ORDER</h3>
+          <h3 className="font-mono text-xs font-bold tracking-wider text-muted">
+            {t("perf.sidebar.execOrder")}
+          </h3>
 
           <div className="mt-4 space-y-2">
             {[1, 2, 3, 4].map((round) => (
-              <div
-                key={round}
-                className="flex items-center gap-2
-                           text-xs"
-              >
-                <span>R{round}</span>
+              <div key={round} className="flex items-center gap-2 font-mono text-xs">
+                <span className="w-6 text-muted">R{round}</span>
 
                 {(round % 2 === 1 ? ["REST", "gRPC"] : ["gRPC", "REST"]).map(
                   (protocol) => (
                     <div
                       key={protocol}
-                      className={`flex-1 rounded-md
-                                border border-line
-                                p-2 text-center ${
-                                  protocol === "REST" ? "bg-apricot" : "bg-sage"
-                                }`}
+                      className={`flex-1 rounded-md border border-line p-2 text-center font-semibold ${
+                        protocol === "REST"
+                          ? "bg-apricot text-on-apricot"
+                          : "bg-sage text-on-sage"
+                      }`}
                     >
                       {protocol}
                     </div>
@@ -510,33 +535,30 @@ export default function PerformanceLab() {
           </div>
 
           <p className="mt-3 text-xs leading-5 text-muted">
-            5 warm-up requests trước mỗi block. Không chạy hai protocol đồng
-            thời.
+            {t("perf.sidebar.execOrderNote")}
           </p>
         </Panel>
 
         <Panel>
-          <h3 className="text-xs font-bold">WHAT WE MEASURE</h3>
+          <h3 className="font-mono text-xs font-bold tracking-wider text-muted">
+            {t("perf.sidebar.whatWeMeasure")}
+          </h3>
 
           <p className="mt-3 text-sm leading-6 text-muted">
-            Latency được đo từ trước khi gọi API đến sau khi nhận và deserialize
-            response.
+            {t("perf.sidebar.measureBody1")}
           </p>
 
           <p className="mt-3 text-sm leading-6 text-muted">
-            Không tính thời gian xử lý biểu đồ, giao diện hay xuất báo cáo.
+            {t("perf.sidebar.measureBody2")}
           </p>
         </Panel>
 
         <Panel>
-          <h3 className="text-xs font-bold">PROTOBUF CONTRACT</h3>
+          <h3 className="font-mono text-xs font-bold tracking-wider text-muted">
+            {t("common.protobufContract")}
+          </h3>
 
-          <pre
-            className="mt-3 overflow-x-auto
-                          rounded-lg border
-                          border-line bg-paper
-                          p-3 text-xs leading-6"
-          >
+          <pre className="mt-3 overflow-x-auto rounded-lg border border-line bg-paper p-3 font-mono text-xs leading-6 text-ink">
             <code>
               {`rpc GetRobotBatch (
   BenchmarkRequest
@@ -548,12 +570,12 @@ export default function PerformanceLab() {
         </Panel>
 
         <Panel>
-          <h3 className="text-xs font-bold">REMEMBER</h3>
+          <h3 className="font-mono text-xs font-bold tracking-wider text-muted">
+            {t("perf.sidebar.remember")}
+          </h3>
 
           <p className="mt-3 text-xs leading-5 text-muted">
-            Kết quả phụ thuộc dataset, phần cứng, runtime, workload và cách
-            triển khai. Không có giao thức nào luôn nhanh hơn trong mọi trường
-            hợp.
+            {t("perf.sidebar.rememberBody")}
           </p>
         </Panel>
       </aside>

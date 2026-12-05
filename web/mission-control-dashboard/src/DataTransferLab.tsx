@@ -1,35 +1,34 @@
 import { useState } from "react";
 
-import {
-  formatBytes,
-  transferScenarios,
-  type TransferMode,
-} from "./api/transfer";
-
+import { transferScenarios, type TransferMode } from "./api/transfer";
 import { useTransfer } from "./hooks/useTransfer";
+import { useI18n } from "./i18n/useI18n";
+import type { TranslationKey } from "./i18n/messages";
 
 import TransferDiagram from "./components/rpc/TransferDiagram";
 import Button from "./components/ui/Button";
 import LabIntro from "./components/ui/LabIntro";
 import Panel from "./components/ui/Panel";
+import TechnicalDetails from "./components/ui/TechnicalDetails";
 import LessonSteps from "./components/learning/LessonSteps";
 
 type DataTransferLabProps = {
   initialMode?: TransferMode;
 };
 
-const phaseLabels = {
-  idle: "Ready",
-  connecting: "Connecting...",
-  running: "Running experiment",
-  finished: "Experiment finished",
-  cancelled: "Cancelled",
-  error: "Connection / execution error",
+const phaseLabelKeys: Record<string, TranslationKey> = {
+  idle: "transfer.phase.idle",
+  connecting: "transfer.phase.connecting",
+  running: "transfer.phase.running",
+  finished: "transfer.phase.finished",
+  cancelled: "transfer.phase.cancelled",
+  error: "transfer.phase.error",
 };
 
 export default function DataTransferLab({
   initialMode = "oversized-unary",
 }: DataTransferLabProps) {
+  const { t, pick, formatBytes, formatNumber, formatTransferStage } = useI18n();
   const [mode, setMode] = useState<TransferMode>(initialMode);
 
   const transfer = useTransfer();
@@ -38,11 +37,9 @@ export default function DataTransferLab({
     transferScenarios.find((item) => item.id === mode) ?? transferScenarios[0];
 
   const frame = transfer.frame;
-
   const result = frame?.result;
 
   const failedUnary = transfer.history["oversized-unary"];
-
   const chunkedResult = transfer.history["chunked"];
 
   const sameSourceData =
@@ -57,84 +54,97 @@ export default function DataTransferLab({
 
   function selectMode(nextMode: TransferMode) {
     if (transfer.active) return;
-
     setMode(nextMode);
-
     transfer.clearView();
   }
 
   const metrics = [
     {
-      label: "Data payload",
+      id: "payload",
+      label: t("transfer.metric.payload"),
       value: formatBytes(frame?.dataBytes ?? scenario.dataBytes),
     },
     {
-      label: "Chunk payload",
+      id: "chunk",
+      label: t("transfer.metric.chunk"),
       value: formatBytes(frame?.chunkBytes ?? scenario.chunkBytes),
     },
     {
-      label: "Planned messages",
-      value: frame?.plannedMessages ?? scenario.plannedMessages,
+      id: "planned",
+      label: t("transfer.metric.planned"),
+      value: formatNumber(frame?.plannedMessages ?? scenario.plannedMessages),
     },
     {
-      label: "Last attempted message",
+      id: "last-size",
+      label: t("transfer.metric.lastSize"),
       value:
         frame?.lastMessageBytes != null
-          ? `${frame.lastMessageBytes.toLocaleString()} B`
+          ? `${formatNumber(frame.lastMessageBytes)} B`
           : "—",
     },
   ];
 
+  const statusSummary =
+    frame?.grpcStatus === "OK"
+      ? t("transfer.statusSummary.ok")
+      : frame?.grpcStatus === "ResourceExhausted"
+        ? t("transfer.statusSummary.resourceExhausted")
+        : null;
+
   return (
-    <div
-      className="grid gap-5
-                    xl:grid-cols-[minmax(0,1fr)_300px]"
-    >
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
       {/* Main experiment workspace */}
       <div className="min-w-0 space-y-5">
         <Panel>
           <LabIntro
             chapter={
               initialMode === "chunked"
-                ? "02 / COMMUNICATION"
-                : "03 / EXPERIMENTS"
+                ? t("nav.group.comm")
+                : t("nav.group.exp")
             }
             title={
               initialMode === "chunked"
-                ? "Client Streaming"
-                : "Data Transfer Lab"
+                ? t("transfer.title.client")
+                : t("transfer.title.lab")
             }
-            description="Cùng một dữ liệu, nhiều cách truyền khác nhau. Khám phá giới hạn gRPC message và Client Streaming."
+            description={t("transfer.description")}
           />
 
           {/* Experiment selection */}
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {transferScenarios.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                disabled={transfer.active}
-                aria-pressed={mode === item.id}
-                onClick={() => selectMode(item.id)}
-                className={`rounded-lg border
-                            p-4 text-left
-                            transition-colors
-                            disabled:cursor-not-allowed
-                            disabled:opacity-70 ${
-                              mode === item.id
-                                ? "border-ink bg-sage shadow-hard"
-                                : "border-line bg-paper hover:bg-lavender"
-                            }`}
-              >
-                <p className="text-sm font-bold">{item.title}</p>
+            {transferScenarios.map((item) => {
+              const selected = mode === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={transfer.active}
+                  aria-pressed={selected}
+                  onClick={() => selectMode(item.id)}
+                  className={`rounded-lg border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-70 ${
+                    selected
+                      ? "border-ink bg-sage text-on-sage shadow-hard"
+                      : "border-line bg-paper text-ink hover:border-control-border hover:bg-lavender hover:text-on-lavender"
+                  }`}
+                >
+                  <p className="text-sm font-bold">{pick(item.title)}</p>
 
-                <p className="mt-2 text-xs leading-5">{item.description}</p>
+                  <p className="mt-2 text-xs leading-5 opacity-90">
+                    {pick(item.description)}
+                  </p>
 
-                <p className="mt-3 text-xs text-muted">
-                  {item.plannedMessages} message(s)
-                </p>
-              </button>
-            ))}
+                  <p
+                    className={`mt-3 font-mono text-xs ${
+                      selected ? "text-on-sage/80" : "text-muted"
+                    }`}
+                  >
+                    {t("transfer.plannedCount", {
+                      count: formatNumber(item.plannedMessages),
+                    })}
+                  </p>
+                </button>
+              );
+            })}
           </div>
 
           {/* Data transfer illustration */}
@@ -143,17 +153,14 @@ export default function DataTransferLab({
           </div>
 
           {/* Experiment controls */}
-          <div
-            className="flex flex-wrap
-                          items-center gap-3"
-          >
+          <div className="flex flex-wrap items-center gap-3">
             <Button
               disabled={transfer.active}
               onClick={() => {
                 void transfer.runExperiment(mode);
               }}
             >
-              {transfer.active ? "Running..." : "Run Experiment"}
+              {transfer.active ? t("common.running") : t("transfer.run")}
             </Button>
 
             <Button
@@ -161,7 +168,7 @@ export default function DataTransferLab({
               disabled={!transfer.active}
               onClick={transfer.cancel}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
 
             <Button
@@ -169,17 +176,19 @@ export default function DataTransferLab({
               disabled={transfer.active}
               onClick={transfer.clearView}
             >
-              Clear
+              {t("common.clear")}
             </Button>
 
             <span role="status" className="text-xs font-semibold text-muted">
-              {phaseLabels[transfer.phase]}
+              {t(phaseLabelKeys[transfer.phase] ?? "transfer.phase.idle")}
             </span>
           </div>
 
           {frame && (
             <p className="mt-3 text-xs text-muted">
-              Transfer stage: {frame.phase}
+              {t("transfer.stageLabel", {
+                stage: formatTransferStage(frame.phase),
+              })}
             </p>
           )}
 
@@ -187,11 +196,10 @@ export default function DataTransferLab({
           {transfer.error && (
             <div
               role="alert"
-              className="mt-4 wrap-break-words rounded-lg
-                         border border-red-700
-                         bg-rose p-4 text-sm"
+              className="mt-4 wrap-break-words rounded-lg border border-danger-border bg-rose p-4 text-sm text-on-rose"
             >
-              {transfer.error}
+              <p className="font-bold">{t("transfer.errorTitle")}</p>
+              <TechnicalDetails detail={transfer.error} />
             </div>
           )}
 
@@ -200,27 +208,30 @@ export default function DataTransferLab({
             <section
               className={`mt-5 rounded-lg border p-4 ${
                 frame.verified === true
-                  ? "border-sage-dark bg-sage/40"
-                  : "border-red-700 bg-rose"
+                  ? "border-response bg-sage-soft text-ink"
+                  : "border-danger-border bg-rose text-on-rose"
               }`}
             >
-              <p className="text-xs font-bold">ACTUAL gRPC STATUS</p>
+              <p className="font-mono text-xs font-bold">
+                {t("transfer.actualStatus")}
+              </p>
 
-              <p
-                className="mt-2 wrap-break-words
-                            text-xl font-bold"
-              >
+              <p className="mt-2 wrap-break-words font-mono text-xl font-bold">
                 {frame.grpcStatus}
               </p>
 
-              <p className="mt-2 text-sm leading-6">{frame.detail}</p>
+              {statusSummary && (
+                <p className="mt-2 text-sm leading-6">{statusSummary}</p>
+              )}
 
-              <p className="mt-3 text-xs">
-                Experiment prediction:{" "}
+              {frame.detail && <TechnicalDetails detail={frame.detail} />}
+
+              <p className="mt-3 text-xs font-medium">
+                {t("transfer.prediction")}{" "}
                 {frame.grpcStatus === scenario.expectedStatus &&
                 (frame.grpcStatus !== "OK" || frame.verified === true)
-                  ? "Matched"
-                  : "Unexpected result"}
+                  ? t("transfer.predictionMatched")
+                  : t("transfer.predictionUnexpected")}
               </p>
             </section>
           )}
@@ -228,115 +239,90 @@ export default function DataTransferLab({
 
         {/* Source and server data comparison */}
         <Panel>
-          <div
-            className="flex flex-wrap
-                          items-center
-                          justify-between gap-2"
-          >
-            <h3 className="font-bold">Data Integrity</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-bold">{t("transfer.integrityTitle")}</h3>
 
-            <span
-              className="rounded-sm
-                             border border-line
-                             bg-lavender
-                             px-2 py-1 text-xs"
-            >
+            <span className="rounded-sm border border-line bg-lavender px-2 py-1 font-mono text-xs font-semibold text-on-lavender">
               SHA-256
             </span>
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div
-              className="rounded-lg border
-                            border-line bg-paper p-4"
-            >
-              <p className="text-xs font-bold">SOURCE DATA</p>
+            <div className="rounded-lg border border-line bg-paper p-4">
+              <p className="font-mono text-xs font-bold text-muted">
+                {t("transfer.sourceData")}
+              </p>
 
-              <p className="mt-3 text-xl font-bold">
+              <p className="mt-3 font-mono text-xl font-bold tabular-nums">
                 {formatBytes(frame?.dataBytes ?? scenario.dataBytes)}
               </p>
 
-              <p
-                className="mt-3 break-all
-                            text-xs leading-5 text-muted"
-              >
-                {frame?.expectedSha256 ??
-                  "Hash will be calculated when running."}
+              <p className="mt-3 break-all font-mono text-xs leading-5 text-muted">
+                {frame?.expectedSha256 ?? t("transfer.hashPending")}
               </p>
             </div>
 
-            <div
-              className="rounded-lg border
-                            border-line bg-paper p-4"
-            >
-              <p className="text-xs font-bold">SERVER RESULT</p>
+            <div className="rounded-lg border border-line bg-paper p-4">
+              <p className="font-mono text-xs font-bold text-muted">
+                {t("transfer.serverResult")}
+              </p>
 
-              <p className="mt-3 text-xl font-bold">
+              <p className="mt-3 font-mono text-xl font-bold tabular-nums">
                 {result ? formatBytes(result.bytesReceived) : "—"}
               </p>
 
               <p className="mt-2 text-xs text-muted">
-                Messages received: {result?.messagesReceived ?? "—"}
+                {t("transfer.messagesReceived")}:{" "}
+                {result ? formatNumber(result.messagesReceived) : "—"}
               </p>
 
-              <p
-                className="mt-3 break-all
-                            text-xs leading-5 text-muted"
-              >
-                {result?.sha256 ?? "No final UploadResult."}
+              <p className="mt-3 break-all font-mono text-xs leading-5 text-muted">
+                {result?.sha256 ?? t("transfer.noResult")}
               </p>
             </div>
           </div>
 
           {frame?.verified != null && (
             <div
-              className={`mt-4 rounded-lg border p-3
-                          text-sm font-bold ${
-                            frame.verified
-                              ? "border-sage-dark bg-sage"
-                              : "border-red-700 bg-rose"
-                          }`}
+              className={`mt-4 rounded-lg border p-3 text-sm font-bold ${
+                frame.verified
+                  ? "border-response bg-sage text-on-sage"
+                  : "border-danger-border bg-rose text-on-rose"
+              }`}
             >
               {frame.verified
-                ? "VERIFIED — Bytes, message count and SHA-256 match."
-                : "VERIFICATION FAILED — Data mismatch."}
+                ? t("transfer.verifiedOk")
+                : t("transfer.verifiedFail")}
             </div>
           )}
         </Panel>
 
         {/* Results from actual runs */}
         <Panel>
-          <div
-            className="flex flex-wrap
-                          items-center
-                          justify-between gap-2"
-          >
-            <h3 className="font-bold">Experiment Results</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-bold">{t("transfer.resultsTitle")}</h3>
 
             <Button
               variant="secondary"
               disabled={transfer.active}
               onClick={transfer.clearHistory}
             >
-              Clear Results
+              {t("transfer.clearResults")}
             </Button>
           </div>
 
           <p className="mt-2 text-xs text-muted">
-            Latest completed result for each experiment.
+            {t("transfer.resultsSubtitle")}
           </p>
 
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead
-                className="border-b
-                                border-line text-muted"
-              >
+              <thead className="border-b border-line text-muted">
                 <tr>
-                  <th className="p-2">Experiment</th>
-                  <th className="p-2">gRPC Status</th>
-                  <th className="p-2">Received</th>
-                  <th className="p-2">Verified</th>
+                  <th className="p-2">{t("transfer.col.experiment")}</th>
+                  <th className="p-2">{t("transfer.col.status")}</th>
+                  <th className="p-2">{t("transfer.col.received")}</th>
+                  <th className="p-2">{t("transfer.col.verified")}</th>
                 </tr>
               </thead>
 
@@ -346,21 +332,21 @@ export default function DataTransferLab({
 
                   return (
                     <tr key={item.id} className="border-b border-line/60">
-                      <td className="p-2 font-bold">{item.title}</td>
+                      <td className="p-2 font-bold">{pick(item.title)}</td>
 
                       <td
-                        className={`p-2 ${
+                        className={`p-2 font-mono font-semibold ${
                           recorded?.grpcStatus === "OK"
-                            ? "text-sage-dark"
+                            ? "text-response-text"
                             : recorded
-                              ? "text-red-800"
+                              ? "text-danger-text"
                               : "text-muted"
                         }`}
                       >
-                        {recorded?.grpcStatus ?? "Not run"}
+                        {recorded?.grpcStatus ?? t("common.notRun")}
                       </td>
 
-                      <td className="p-2">
+                      <td className="p-2 font-mono tabular-nums">
                         {recorded?.result
                           ? formatBytes(recorded.result.bytesReceived)
                           : "—"}
@@ -368,9 +354,9 @@ export default function DataTransferLab({
 
                       <td className="p-2">
                         {recorded?.verified === true
-                          ? "Yes"
+                          ? t("common.yes")
                           : recorded?.verified === false
-                            ? "No"
+                            ? t("common.no")
                             : "—"}
                       </td>
                     </tr>
@@ -383,24 +369,26 @@ export default function DataTransferLab({
           {/* Compare failed unary and successful streaming */}
           {sameSourceData !== null && (
             <div
-              className={`mt-4 rounded-lg
-                          border border-line p-4 ${
-                            comparisonPassed ? "bg-sage/40" : "bg-paper"
-                          }`}
+              className={`mt-4 rounded-lg border border-line p-4 ${
+                comparisonPassed ? "bg-sage-soft" : "bg-paper"
+              }`}
             >
-              <p className="text-xs font-bold">UNARY VS CHUNKED STREAMING</p>
+              <p className="font-mono text-xs font-bold">
+                {t("transfer.compareTitle")}
+              </p>
 
               <p className="mt-2 text-sm leading-6">
-                Source SHA-256: {sameSourceData ? "Identical" : "Different"}
+                {t("transfer.compareHash")}{" "}
+                <strong>
+                  {sameSourceData
+                    ? t("transfer.compareSame")
+                    : t("transfer.compareDiff")}
+                </strong>
               </p>
 
               {comparisonPassed && (
-                <p
-                  className="mt-2 text-sm
-                              font-bold text-sage-dark"
-                >
-                  Same data. Different transfer strategy. Upload succeeded with
-                  smaller messages.
+                <p className="mt-2 text-sm font-bold text-response-text">
+                  {t("transfer.compareConclusion")}
                 </p>
               )}
             </div>
@@ -416,21 +404,18 @@ export default function DataTransferLab({
       {/* Learning sidebar */}
       <aside className="space-y-5">
         <Panel>
-          <h3 className="text-xs font-bold">TRANSFER METRICS</h3>
+          <h3 className="font-mono text-xs font-bold tracking-wider text-muted">
+            {t("transfer.metricsTitle")}
+          </h3>
 
           <dl className="mt-4 space-y-3">
             {metrics.map((metric) => (
               <div
-                key={metric.label}
-                className="rounded-lg border
-                           border-line bg-paper p-3"
+                key={metric.id}
+                className="rounded-lg border border-line bg-paper p-3"
               >
                 <dt className="text-xs text-muted">{metric.label}</dt>
-
-                <dd
-                  className="mt-2 wrap-break-words
-                               text-lg font-bold"
-                >
+                <dd className="mt-2 wrap-break-words font-mono text-lg font-bold tabular-nums">
                   {metric.value}
                 </dd>
               </div>
@@ -438,80 +423,65 @@ export default function DataTransferLab({
           </dl>
 
           <p className="mt-3 text-xs leading-5 text-muted">
-            Last attempted message size is the serialized Protobuf size, not
-            total network traffic.
+            {t("transfer.metric.lastSizeNote")}
           </p>
 
-          <p className="mt-3 break-all text-xs text-muted">
-            Transfer ID: {frame?.transferId ?? "—"}
+          <p className="mt-3 break-all font-mono text-xs text-muted">
+            {t("transfer.transferId")}: {frame?.transferId ?? "—"}
           </p>
         </Panel>
 
         <Panel>
-          <h3 className="text-xs font-bold">PROTOBUF CONTRACT</h3>
+          <h3 className="font-mono text-xs font-bold tracking-wider text-muted">
+            {t("common.protobufContract")}
+          </h3>
 
-          <pre
-            className="mt-4 overflow-x-auto
-                          rounded-lg border border-line
-                          bg-paper p-3 text-xs leading-6"
-          >
+          <pre className="mt-4 overflow-x-auto rounded-lg border border-line bg-paper p-3 font-mono text-xs leading-6 text-ink">
             <code>
               {scenario.streaming ? (
                 <>
                   {"rpc UploadChunks (\n  "}
-
-                  <span
-                    className="rounded-sm
-                                   bg-apricot
-                                   font-bold"
-                  >
+                  <span className="rounded-sm bg-apricot px-1 font-bold text-on-apricot">
                     stream
                   </span>
-
-                  {" DataChunk\n) returns (\n"}
-                  {"  UploadResult\n);"}
+                  {" DataChunk\n) returns (\n  UploadResult\n);"}
                 </>
               ) : (
-                "rpc UploadUnary (\n" +
-                "  UploadUnaryRequest\n" +
-                ") returns (\n" +
-                "  UploadResult\n);"
+                "rpc UploadUnary (\n  UploadUnaryRequest\n) returns (\n  UploadResult\n);"
               )}
             </code>
           </pre>
         </Panel>
 
         <Panel>
-          <h3 className="text-xs font-bold">MESSAGE SIZE LIMIT</h3>
+          <h3 className="font-mono text-xs font-bold tracking-wider text-muted">
+            {t("transfer.limitTitle")}
+          </h3>
 
           <p className="mt-4 text-sm leading-6 text-muted">
-            Giới hạn nhận được áp dụng cho từng gRPC message, không phải toàn bộ
-            stream.
+            {t("transfer.limitBody")}
           </p>
 
-          <div
-            className="mt-4 rounded-lg border
-                          border-line bg-lavender p-3"
-          >
-            <p className="text-xs font-bold">THINK BEFORE YOU RUN</p>
-
-            <p className="mt-2 text-sm leading-6">
-              Nếu một chunk vẫn chứa 8 MiB dữ liệu, liệu chuyển sang Streaming
-              có giúp tránh ResourceExhausted không?
+          <div className="mt-4 rounded-lg border border-line bg-lavender p-3 text-on-lavender">
+            <p className="font-mono text-xs font-bold">
+              {t("transfer.thinkTitle")}
             </p>
+
+            <p className="mt-2 text-xs leading-5">{t("transfer.thinkBody")}</p>
           </div>
         </Panel>
 
         <Panel>
-          <h3 className="text-xs font-bold">CLIENT STREAMING</h3>
+          <h3 className="font-mono text-xs font-bold tracking-wider text-muted">
+            {t("transfer.clientStreamTitle")}
+          </h3>
 
           <p className="mt-3 text-sm leading-6 text-muted">
-            Client ghi nhiều request message. Sau CompleteAsync(), server trả về
-            một kết quả tổng hợp.
+            {t("transfer.clientStreamBody1")}
           </p>
 
           <p className="mt-3 text-xs leading-5 text-muted">
-            Progress là thông tin quan sát tại client, không phải ACK từ server.
+            {t("transfer.clientStreamBody2")}
           </p>
         </Panel>
       </aside>

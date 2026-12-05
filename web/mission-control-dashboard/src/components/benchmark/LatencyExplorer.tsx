@@ -1,14 +1,12 @@
 import type { BenchmarkReport } from "../../api/benchmark";
+import { useI18n } from "../../i18n/useI18n";
 
 import Panel from "../ui/Panel";
 
 function median(values: number[]): number | null {
   if (values.length === 0) return null;
-
   const sorted = [...values].sort((a, b) => a - b);
-
   const middle = Math.floor(sorted.length / 2);
-
   return sorted.length % 2 === 1
     ? sorted[middle]
     : (sorted[middle - 1] + sorted[middle]) / 2;
@@ -16,14 +14,8 @@ function median(values: number[]): number | null {
 
 function percentile95(values: number[]): number | null {
   if (values.length === 0) return null;
-
   const sorted = [...values].sort((a, b) => a - b);
-
   return sorted[Math.ceil(sorted.length * 0.95) - 1];
-}
-
-function format(value: number | null) {
-  return value === null ? "—" : `${value.toFixed(2)} ms`;
 }
 
 export default function LatencyExplorer({
@@ -31,6 +23,8 @@ export default function LatencyExplorer({
 }: {
   report: BenchmarkReport;
 }) {
+  const { t, formatMs, formatDecimal, formatNumber } = useI18n();
+
   const successful = report.samples.filter((sample) => sample.success);
 
   const rest = successful
@@ -52,20 +46,15 @@ export default function LatencyExplorer({
   const bottom = top + height;
 
   const px = (value: number) => left + (value / max) * width;
-
   const py = (fraction: number) => bottom - fraction * height;
 
   function buildCdf(values: number[]) {
     if (values.length === 0) return "";
-
     let path = `M${left} ${bottom}`;
-
     values.forEach((value, i) => {
-      path += ` H${px(value)}` + ` V${py((i + 1) / values.length)}`;
+      path += ` H${px(value)} V${py((i + 1) / values.length)}`;
     });
-
     path += ` H${left + width}`;
-
     return path;
   }
 
@@ -79,27 +68,23 @@ export default function LatencyExplorer({
       .map((sample) => sample.latencyMs);
   }
 
+  function formatCell(value: number | null) {
+    return value === null ? "—" : formatMs(value, 2);
+  }
+
   return (
     <Panel>
-      <h3 className="font-display text-3xl">Latency distribution</h3>
+      <h3 className="font-display text-3xl">{t("ecdf.title")}</h3>
 
-      <p
-        className="mt-2 text-sm
-                    leading-6 text-muted"
-      >
-        Tỷ lệ request thành công hoàn tất trong mỗi ngưỡng latency.
-      </p>
+      <p className="mt-2 text-sm leading-6 text-muted">{t("ecdf.subtitle")}</p>
 
-      <div
-        className="mt-5 overflow-hidden
-                      rounded-panel border
-                      border-line bg-paper"
-      >
+      <div className="mt-5 overflow-hidden rounded-panel border border-line bg-paper">
         <svg
-          viewBox="0 0 650 290"
+          key={report.runId}
+          viewBox="0 0 650 292"
           className="block w-full font-mono"
           role="img"
-          aria-label="Empirical latency distribution for REST and gRPC"
+          aria-label={t("ecdf.aria")}
         >
           {[0, 0.25, 0.5, 0.75, 1].map((fraction) => (
             <g key={fraction}>
@@ -108,7 +93,7 @@ export default function LatencyExplorer({
                 x2={left + width}
                 y1={py(fraction)}
                 y2={py(fraction)}
-                stroke="var(--color-line)"
+                stroke="var(--mc-line)"
                 strokeDasharray="4 4"
               />
 
@@ -117,7 +102,7 @@ export default function LatencyExplorer({
                 y={py(fraction) + 4}
                 textAnchor="end"
                 fontSize="11"
-                fill="var(--color-muted)"
+                fill="var(--mc-muted)"
               >
                 {fraction * 100}%
               </text>
@@ -125,25 +110,25 @@ export default function LatencyExplorer({
           ))}
 
           <path
-            d={`M${left} ${top}
-                V${bottom}
-                H${left + width}`}
+            d={`M${left} ${top} V${bottom} H${left + width}`}
             fill="none"
-            stroke="var(--color-ink)"
+            stroke="var(--mc-ink)"
           />
 
           <path
             d={buildCdf(rest)}
             fill="none"
-            stroke="var(--color-request)"
+            stroke="var(--mc-request)"
             strokeWidth="2.5"
+            className="ecdf-curve-reveal"
           />
 
           <path
             d={buildCdf(grpc)}
             fill="none"
-            stroke="var(--color-response)"
+            stroke="var(--mc-response)"
             strokeWidth="2.5"
+            className="ecdf-curve-reveal"
           />
 
           <line
@@ -151,9 +136,18 @@ export default function LatencyExplorer({
             x2={left + width}
             y1={py(0.95)}
             y2={py(0.95)}
-            stroke="var(--color-muted)"
+            stroke="var(--mc-muted)"
             strokeDasharray="3 4"
           />
+          <text
+            x={left + width - 4}
+            y={py(0.95) - 5}
+            textAnchor="end"
+            fontSize="10"
+            fill="var(--mc-muted)"
+          >
+            p95
+          </text>
 
           {[0, 0.25, 0.5, 0.75, 1].map((fraction) => (
             <text
@@ -162,48 +156,49 @@ export default function LatencyExplorer({
               y={bottom + 20}
               fontSize="11"
               textAnchor="middle"
-              fill="var(--color-muted)"
+              fill="var(--mc-muted)"
             >
-              {(max * fraction).toFixed(1)}
+              {formatDecimal(max * fraction, 1)}
             </text>
           ))}
 
           <text
             x={left + width / 2}
-            y="282"
+            y="283"
             textAnchor="middle"
             fontSize="12"
-            fill="var(--color-muted)"
+            fill="var(--mc-muted)"
           >
-            Latency (ms)
+            {t("ecdf.xAxis")}
           </text>
         </svg>
 
-        <div
-          className="flex flex-wrap
-                        gap-5 border-t
-                        border-line p-3
-                        text-xs"
-        >
-          <span className="text-request">REST · {rest.length} samples</span>
+        <div className="flex flex-wrap gap-5 border-t border-line bg-surface p-3 text-xs font-semibold">
+          <span className="inline-flex items-center gap-2 text-request-text">
+            <span
+              className="h-0.5 w-4 bg-request"
+              aria-hidden="true"
+            />
+            {t("ecdf.legendRest", { count: formatNumber(rest.length) })}
+          </span>
 
-          <span className="text-sage-dark">gRPC · {grpc.length} samples</span>
+          <span className="inline-flex items-center gap-2 text-response-text">
+            <span
+              className="h-0.5 w-4 bg-response"
+              aria-hidden="true"
+            />
+            {t("ecdf.legendGrpc", { count: formatNumber(grpc.length) })}
+          </span>
         </div>
       </div>
 
-      <h4 className="mt-7 font-bold">Round-by-round comparison</h4>
+      <h4 className="mt-7 font-bold">{t("ecdf.roundTableTitle")}</h4>
 
       <div className="mt-4 overflow-x-auto">
-        <table
-          className="w-full text-left
-                          font-mono text-xs"
-        >
-          <thead
-            className="border-b
-                            border-line text-muted"
-          >
+        <table className="w-full text-left font-mono text-xs">
+          <thead className="border-b border-line text-muted">
             <tr>
-              <th className="p-3">Round</th>
+              <th className="p-3">{t("ecdf.col.round")}</th>
               <th className="p-3">REST p50</th>
               <th className="p-3">gRPC p50</th>
               <th className="p-3">REST p95</th>
@@ -218,11 +213,15 @@ export default function LatencyExplorer({
 
               return (
                 <tr key={round} className="border-b border-line/60">
-                  <td className="p-3">{round}</td>
-                  <td className="p-3">{format(median(r))}</td>
-                  <td className="p-3">{format(median(g))}</td>
-                  <td className="p-3">{format(percentile95(r))}</td>
-                  <td className="p-3">{format(percentile95(g))}</td>
+                  <td className="p-3">{formatNumber(round)}</td>
+                  <td className="p-3 tabular-nums">{formatCell(median(r))}</td>
+                  <td className="p-3 tabular-nums">{formatCell(median(g))}</td>
+                  <td className="p-3 tabular-nums">
+                    {formatCell(percentile95(r))}
+                  </td>
+                  <td className="p-3 tabular-nums">
+                    {formatCell(percentile95(g))}
+                  </td>
                 </tr>
               );
             })}
@@ -230,13 +229,7 @@ export default function LatencyExplorer({
         </table>
       </div>
 
-      <p
-        className="mt-4 text-xs
-                    leading-5 text-muted"
-      >
-        Calculated from recorded successful samples. The horizontal axis
-        includes the largest observed latency.
-      </p>
+      <p className="mt-4 text-xs leading-5 text-muted">{t("ecdf.footnote")}</p>
     </Panel>
   );
 }

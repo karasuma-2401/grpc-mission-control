@@ -1,32 +1,44 @@
+import { useI18n } from "../../i18n/useI18n";
 import RpcScene from "../illustrations/RpcScene";
+import { useLiveLane } from "./useLivePacketQueue";
 
 type UnaryDiagramProps = {
   phase: "idle" | "pending" | "success" | "error";
+  attemptId: number;
 };
 
-export default function UnaryDiagram({ phase }: UnaryDiagramProps) {
+export default function UnaryDiagram({ phase, attemptId }: UnaryDiagramProps) {
+  const { t } = useI18n();
+
+  const outgoing = useLiveLane({
+    eventKey:
+      phase === "pending" && attemptId > 0 ? `unary-req-${attemptId}` : null,
+    label: t("unary.diagram.packetOut"),
+    tone: "request",
+    enabled: phase === "pending",
+    resetScope: phase === "idle" ? "idle" : "active",
+  });
+
+  const incoming = useLiveLane({
+    eventKey:
+      phase === "success" && attemptId > 0 ? `unary-res-${attemptId}` : null,
+    label: t("unary.diagram.packetIn"),
+    tone: "response",
+    enabled: phase === "success",
+    resetScope: phase === "idle" ? "idle" : "active",
+  });
+
   return (
     <RpcScene
-      requestLabel="RobotRequest × 1"
-      responseLabel="RobotState × 1"
+      mode="live"
+      requestLabel={t("unary.diagram.req")}
+      responseLabel={t("unary.diagram.res")}
       active={phase === "pending"}
-      outgoing={
-        phase === "pending"
-          ? {
-              key: "unary-request",
-              label: "Requested",
-            }
-          : undefined
-      }
-      incoming={
-        phase === "success"
-          ? {
-              key: "unary-response",
-              label: "Snapshot",
-            }
-          : undefined
-      }
-      error={phase === "error" ? "Request failed" : undefined}
+      clientFocus={phase === "pending" || phase === "success"}
+      serverFocus={phase === "success"}
+      outgoingPackets={outgoing}
+      incomingPackets={incoming}
+      error={phase === "error" ? t("unary.errorTitle") : undefined}
     />
   );
 }

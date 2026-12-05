@@ -1,3 +1,6 @@
+import { formatBytesLocale } from "../i18n/formatters";
+import type { Language, LocalizedText } from "../i18n/types";
+
 export type TransferMode =
   | "small-unary"
   | "oversized-unary"
@@ -6,8 +9,8 @@ export type TransferMode =
 
 export type TransferScenario = {
   id: TransferMode;
-  title: string;
-  description: string;
+  title: LocalizedText;
+  description: LocalizedText;
 
   streaming: boolean;
 
@@ -59,8 +62,11 @@ export const MiB = 1024 * KiB;
 export const transferScenarios: TransferScenario[] = [
   {
     id: "small-unary",
-    title: "A. Normal Unary",
-    description: "Send 1 MiB in a single request.",
+    title: ["A. Unary thông thường", "A. Normal Unary"],
+    description: [
+      "Gửi 1 MiB trong một yêu cầu duy nhất.",
+      "Send 1 MiB in a single request.",
+    ],
     streaming: false,
     dataBytes: 1 * MiB,
     chunkBytes: 1 * MiB,
@@ -69,8 +75,11 @@ export const transferScenarios: TransferScenario[] = [
   },
   {
     id: "oversized-unary",
-    title: "B. Oversized Unary",
-    description: "Send 8 MiB in a single request.",
+    title: ["B. Unary vượt ngưỡng", "B. Oversized Unary"],
+    description: [
+      "Gửi 8 MiB trong một yêu cầu duy nhất (vượt giới hạn 4 MiB).",
+      "Send 8 MiB in a single request (exceeds 4 MiB limit).",
+    ],
     streaming: false,
     dataBytes: 8 * MiB,
     chunkBytes: 8 * MiB,
@@ -79,8 +88,11 @@ export const transferScenarios: TransferScenario[] = [
   },
   {
     id: "chunked",
-    title: "C. Chunked Streaming",
-    description: "Send 8 MiB using 128 smaller chunks.",
+    title: ["C. Streaming chia nhỏ (Chunked)", "C. Chunked Streaming"],
+    description: [
+      "Gửi 8 MiB bằng 128 chunk nhỏ kích thước 64 KiB.",
+      "Send 8 MiB using 128 smaller 64 KiB chunks.",
+    ],
     streaming: true,
     dataBytes: 8 * MiB,
     chunkBytes: 64 * KiB,
@@ -89,8 +101,11 @@ export const transferScenarios: TransferScenario[] = [
   },
   {
     id: "oversized-stream",
-    title: "D. Oversized Streaming",
-    description: "Send 8 MiB using a single large chunk.",
+    title: ["D. Streaming vượt ngưỡng", "D. Oversized Streaming"],
+    description: [
+      "Gửi 8 MiB trong một chunk duy nhất (vẫn vượt giới hạn mỗi thông điệp).",
+      "Send 8 MiB using a single large chunk (still exceeds per-message limit).",
+    ],
     streaming: true,
     dataBytes: 8 * MiB,
     chunkBytes: 8 * MiB,
@@ -99,14 +114,6 @@ export const transferScenarios: TransferScenario[] = [
   },
 ];
 
-export function formatBytes(bytes: number): string {
-  if (bytes >= MiB) {
-    return `${(bytes / MiB).toFixed(2)} MiB`;
-  }
-
-  if (bytes >= KiB) {
-    return `${(bytes / KiB).toFixed(2)} KiB`;
-  }
-
-  return `${bytes.toLocaleString("en-US")} B`;
+export function formatBytes(bytes: number, language: Language = "vi"): string {
+  return formatBytesLocale(bytes, language);
 }

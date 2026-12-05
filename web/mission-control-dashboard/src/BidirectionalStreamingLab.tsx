@@ -1,130 +1,140 @@
 import type { ControlAction } from "./api/robotControl";
-
 import { useRobotControl } from "./hooks/useRobotControl";
+import { useI18n } from "./i18n/useI18n";
+import type { TranslationKey } from "./i18n/messages";
 
 import WarehouseMap from "./components/robot/WarehouseMap";
-
 import BidirectionalDiagram from "./components/rpc/BidirectionalDiagram";
 import Button from "./components/ui/Button";
 import LabIntro from "./components/ui/LabIntro";
 import Panel from "./components/ui/Panel";
+import TechnicalDetails from "./components/ui/TechnicalDetails";
 import LessonSteps from "./components/learning/LessonSteps";
 
 const controlActions: ControlAction[] = ["Start", "Pause", "Resume", "Reset"];
 
-const phaseLabels = {
-  idle: "Ready",
-  connecting: "Connecting...",
-  waiting: "Waiting for first event...",
-  open: "Session open",
-  closing: "Completing...",
-  completed: "Completed",
-  cancelled: "Cancelled",
-  error: "Failed",
+const phaseLabelKeys: Record<string, TranslationKey> = {
+  idle: "bidi.phase.idle",
+  connecting: "bidi.phase.connecting",
+  waiting: "bidi.phase.waiting",
+  open: "bidi.phase.open",
+  closing: "bidi.phase.closing",
+  completed: "bidi.phase.completed",
+  cancelled: "bidi.phase.cancelled",
+  error: "bidi.phase.error",
 };
 
 export default function BidirectionalStreamingLab() {
+  const {
+    t,
+    formatCoordinates,
+    formatDecimal,
+    formatNumber,
+    formatRobotStatus,
+    formatControlAction,
+  } = useI18n();
   const control = useRobotControl();
 
   const robot = control.frame?.robot ?? null;
-
   const commandsWritten = control.frame?.grpcCommandsWritten ?? 0;
-
   const eventsRead = control.frame?.grpcEventsRead ?? 0;
-
   const telemetryRead = control.frame?.grpcTelemetryRead ?? 0;
-
   const acksRead = eventsRead - telemetryRead;
 
   const stats = [
     {
-      label: "Status",
-      value: robot?.status ?? "—",
+      id: "status",
+      label: t("robot.status"),
+      value: robot ? formatRobotStatus(robot.status) : "—",
     },
     {
-      label: "Position",
-      value: robot ? `${robot.x.toFixed(1)}, ${robot.y.toFixed(1)}` : "—",
+      id: "position",
+      label: t("robot.position"),
+      value: robot ? formatCoordinates(robot.x, robot.y) : "—",
     },
     {
-      label: "Battery",
-      value: robot ? `${robot.batteryPercent}%` : "—",
+      id: "battery",
+      label: t("robot.battery"),
+      value: robot ? `${formatNumber(robot.batteryPercent)}%` : "—",
     },
     {
-      label: "Speed",
-      value: robot ? robot.speed.toFixed(1) : "—",
+      id: "speed",
+      label: t("robot.speed"),
+      value: robot ? formatDecimal(robot.speed, 1) : "—",
     },
     {
-      label: "Sequence",
-      value: robot?.sequence ?? "—",
+      id: "sequence",
+      label: t("robot.sequenceShort"),
+      value: robot ? formatNumber(robot.sequence) : "—",
     },
     {
-      label: "Robot",
+      id: "robot",
+      label: t("robot.robot"),
       value: robot?.robotId ?? "—",
     },
   ];
 
   const metrics = [
     {
-      label: "Commands written",
-      value: commandsWritten,
-      color: "bg-apricot",
+      id: "commands",
+      label: t("bidi.metric.commands"),
+      value: formatNumber(commandsWritten),
+      color: "bg-apricot text-on-apricot",
     },
     {
-      label: "Events read",
-      value: eventsRead,
-      color: "bg-sage",
+      id: "events",
+      label: t("bidi.metric.events"),
+      value: formatNumber(eventsRead),
+      color: "bg-sage text-on-sage",
     },
     {
-      label: "Telemetry read",
-      value: telemetryRead,
-      color: "bg-sage",
+      id: "telemetry",
+      label: t("bidi.metric.telemetry"),
+      value: formatNumber(telemetryRead),
+      color: "bg-sage text-on-sage",
     },
     {
-      label: "ACKs read",
-      value: acksRead,
-      color: "bg-lavender",
+      id: "acks",
+      label: t("bidi.metric.acks"),
+      value: formatNumber(acksRead),
+      color: "bg-lavender text-on-lavender",
     },
   ];
 
   return (
-    <div
-      className="grid gap-5
-                    xl:grid-cols-[minmax(0,1fr)_300px]"
-    >
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
       {/* Main workspace */}
       <div className="min-w-0 space-y-5">
         <Panel>
           <LabIntro
-            chapter="02 / COMMUNICATION"
+            chapter={t("nav.group.comm")}
             title="Bidirectional Streaming"
-            description="Gửi lệnh điều khiển và nhận telemetry liên tục trên cùng một gRPC call."
+            description={t("bidi.description")}
           />
 
           <div className="my-5">
             <BidirectionalDiagram
-              active={control.phase === "open" || control.phase === "closing"}
+              phase={control.phase}
+              sessionId={control.frame?.sessionId ?? null}
               commandsWritten={commandsWritten}
+              lastSubmitted={control.lastSubmitted}
               recent={control.recent}
             />
 
             <p className="mt-2 text-xs text-muted">
-              Các response block đại diện cho những gRPC event gần nhất đã được
-              DemoHost đọc.
+              {t("bidi.diagramCaption")}
             </p>
           </div>
 
           {/* Session controls */}
-          <div
-            className="flex flex-wrap
-                          items-center gap-3"
-          >
+          <div className="flex flex-wrap items-center gap-3">
             <Button
               disabled={control.active}
               onClick={() => {
                 void control.openSession();
               }}
             >
-              Open Session
+              {t("bidi.openSession")}
             </Button>
 
             <Button
@@ -132,7 +142,7 @@ export default function BidirectionalStreamingLab() {
               disabled={!control.canSend}
               onClick={control.endSession}
             >
-              End Session
+              {t("bidi.endSession")}
             </Button>
 
             <Button
@@ -140,46 +150,43 @@ export default function BidirectionalStreamingLab() {
               disabled={!control.active}
               onClick={control.cancelSession}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
 
             <span
               role="status"
-              className={`rounded-md border border-line
-                          px-3 py-2 text-xs ${
-                            control.phase === "open"
-                              ? "bg-sage text-sage-dark"
-                              : control.phase === "error"
-                                ? "bg-rose text-ink"
-                                : "bg-paper text-muted"
-                          }`}
+              className={`rounded-md border px-3 py-2 text-xs font-semibold ${
+                control.phase === "open"
+                  ? "border-response bg-sage text-on-sage"
+                  : control.phase === "error"
+                    ? "border-danger-border bg-rose text-on-rose"
+                    : "border-line bg-paper text-muted"
+              }`}
             >
-              {phaseLabels[control.phase]}
+              {t(phaseLabelKeys[control.phase] ?? "bidi.phase.idle")}
             </span>
           </div>
 
           {control.error && (
             <div
               role="alert"
-              className="mt-4 wrap-break-words rounded-lg
-                         border border-red-700
-                         bg-rose p-3 text-sm"
+              className="mt-4 wrap-break-words rounded-lg border border-danger-border bg-rose p-3.5 text-sm text-on-rose"
             >
-              {control.error}
+              <p className="font-bold">{t("bidi.sessionErrorTitle")}</p>
+              <TechnicalDetails detail={control.error} />
             </div>
           )}
         </Panel>
 
         {/* Robot simulation */}
         <Panel>
-          <div
-            className="mb-4 flex flex-wrap
-                          items-center justify-between gap-2"
-          >
-            <h3 className="font-bold">Robot Control</h3>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-bold">{t("bidi.robotControlTitle")}</h3>
 
             <span className="text-xs text-muted">
-              {control.phase === "open" ? "Live events" : "Last observed state"}
+              {control.phase === "open"
+                ? t("bidi.liveEvents")
+                : t("bidi.lastState")}
             </span>
           </div>
 
@@ -200,31 +207,27 @@ export default function BidirectionalStreamingLab() {
                   control.sendCommand(action);
                 }}
               >
-                {action}
+                {formatControlAction(action)}
               </Button>
             ))}
           </div>
 
           <p className="mt-3 text-xs leading-5 text-muted">
-            Các lệnh đi qua cùng một request stream. Không gọi HTTP API Start
-            hoặc Reset riêng.
+            {t("bidi.commandsNote")}
           </p>
 
           {/* Local submission */}
           {control.lastSubmitted && (
-            <div
-              className="mt-4 rounded-lg
-                            border border-line
-                            bg-apricot/40 p-3"
-            >
-              <p className="text-xs font-bold">Last submitted command</p>
+            <div className="mt-4 rounded-lg border border-request/40 bg-apricot-soft p-3 text-on-apricot">
+              <p className="font-mono text-xs font-bold">
+                {t("bidi.lastSubmitted")}
+              </p>
 
-              <p className="mt-2 text-sm">{control.lastSubmitted.action}</p>
+              <p className="mt-1.5 text-sm font-semibold">
+                {formatControlAction(control.lastSubmitted.action)}
+              </p>
 
-              <p
-                className="mt-1 break-all
-                            text-xs text-muted"
-              >
+              <p className="mt-1 break-all font-mono text-xs opacity-80">
                 {control.lastSubmitted.commandId}
               </p>
             </div>
@@ -235,52 +238,49 @@ export default function BidirectionalStreamingLab() {
             <div
               className={`mt-3 rounded-lg border p-4 ${
                 control.lastAck.accepted
-                  ? "border-sage-dark bg-sage/40"
-                  : "border-red-700 bg-rose"
+                  ? "border-response bg-sage-soft text-ink"
+                  : "border-danger-border bg-rose text-on-rose"
               }`}
             >
-              <div
-                className="flex flex-wrap
-                              items-center
-                              justify-between gap-2"
-              >
-                <p className="text-xs font-bold">SERVER ACK</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-mono text-xs font-bold">
+                  {t("bidi.serverAck")}
+                </p>
 
-                <span className="text-xs font-bold">
-                  {control.lastAck.accepted ? "ACCEPTED" : "REJECTED"}
+                <span
+                  className={`rounded-sm px-2 py-0.5 font-mono text-xs font-bold ${
+                    control.lastAck.accepted
+                      ? "bg-sage text-on-sage"
+                      : "bg-surface text-danger-text"
+                  }`}
+                >
+                  {control.lastAck.accepted
+                    ? t("bidi.accepted")
+                    : t("bidi.rejected")}
                 </span>
               </div>
 
-              <p className="mt-2 text-sm font-bold">{control.lastAck.action}</p>
+              <p className="mt-2 text-sm font-bold">
+                {formatControlAction(control.lastAck.action)}
+              </p>
 
-              <p className="mt-1 text-sm">{control.lastAck.detail}</p>
+              <TechnicalDetails detail={control.lastAck.detail} />
 
-              <p
-                className="mt-2 break-all
-                            text-xs text-muted"
-              >
-                Command ID: {control.lastAck.commandId}
+              <p className="mt-2 break-all font-mono text-xs opacity-80">
+                {t("bidi.commandId")}: {control.lastAck.commandId}
               </p>
             </div>
           )}
 
           {/* Robot state */}
-          <dl
-            className="mt-5 grid grid-cols-2
-                         gap-3 md:grid-cols-3"
-          >
+          <dl className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
             {stats.map((stat) => (
               <div
-                key={stat.label}
-                className="rounded-lg border
-                           border-line bg-paper p-3"
+                key={stat.id}
+                className="rounded-lg border border-line bg-paper p-3"
               >
                 <dt className="text-xs text-muted">{stat.label}</dt>
-
-                <dd
-                  className="mt-2 text-lg
-                               font-bold tabular-nums"
-                >
+                <dd className="mt-2 text-lg font-bold tabular-nums">
                   {stat.value}
                 </dd>
               </div>
@@ -290,68 +290,66 @@ export default function BidirectionalStreamingLab() {
 
         {/* Recent events */}
         <Panel>
-          <h3 className="font-bold">Recent gRPC Events</h3>
+          <h3 className="font-bold">{t("bidi.recentTitle")}</h3>
 
           <div className="mt-4 overflow-x-auto">
-            <table
-              className="w-full
-                              text-left text-xs"
-            >
-              <thead
-                className="border-b
-                                border-line text-muted"
-              >
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-line text-muted">
                 <tr>
-                  <th className="p-2">Event</th>
-                  <th className="p-2">Kind</th>
-                  <th className="p-2">Detail</th>
-                  <th className="p-2">State</th>
+                  <th className="p-2">{t("bidi.col.event")}</th>
+                  <th className="p-2">{t("bidi.col.kind")}</th>
+                  <th className="p-2">{t("bidi.col.detail")}</th>
+                  <th className="p-2">{t("bidi.col.state")}</th>
                 </tr>
               </thead>
 
               <tbody>
                 {control.recent.map((frame) => (
                   <tr
-                    key={frame.grpcEventsRead}
+                    key={`${frame.sessionId}-${frame.grpcEventsRead}`}
                     className="border-b border-line/60"
                   >
-                    <td className="p-2 font-bold">#{frame.grpcEventsRead}</td>
+                    <td className="p-2 font-mono font-bold">
+                      #{formatNumber(frame.grpcEventsRead)}
+                    </td>
 
                     <td className="p-2">
                       <span
-                        className={`rounded-sm
-                                    px-2 py-1 ${
-                                      frame.kind === "ack"
-                                        ? "bg-lavender"
-                                        : "bg-sage"
-                                    }`}
+                        className={`rounded-sm px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                          frame.kind === "ack"
+                            ? frame.ack?.accepted === false
+                              ? "bg-rose text-on-rose"
+                              : "bg-lavender text-on-lavender"
+                            : "bg-sage text-on-sage"
+                        }`}
                       >
-                        {frame.kind === "ack" ? "ACK" : "Telemetry"}
+                        {frame.kind === "ack"
+                          ? t("bidi.kind.ack")
+                          : t("bidi.kind.telemetry")}
                       </span>
                     </td>
 
-                    <td className="p-2">
+                    <td className="p-2 font-mono tabular-nums">
                       {frame.ack
-                        ? `${frame.ack.action}: ${
-                            frame.ack.accepted ? "Accepted" : "Rejected"
+                        ? `${formatControlAction(frame.ack.action)}: ${
+                            frame.ack.accepted
+                              ? t("bidi.acceptedShort")
+                              : t("bidi.rejectedShort")
                           }`
-                        : `${frame.robot.x.toFixed(1)}, ${frame.robot.y.toFixed(
-                            1,
-                          )}`}
+                        : formatCoordinates(frame.robot.x, frame.robot.y)}
                     </td>
 
-                    <td className="p-2">{frame.robot.status}</td>
+                    <td className="p-2">
+                      {formatRobotStatus(frame.robot.status)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
 
             {control.recent.length === 0 && (
-              <p
-                className="py-6 text-center
-                            text-xs text-muted"
-              >
-                No events received.
+              <p className="py-6 text-center text-xs text-muted">
+                {t("bidi.emptyRecent")}
               </p>
             )}
           </div>
@@ -363,106 +361,83 @@ export default function BidirectionalStreamingLab() {
       {/* Learning sidebar */}
       <aside className="space-y-5">
         <Panel>
-          <h3 className="text-xs font-bold">STREAM METRICS</h3>
+          <h3 className="font-mono text-xs font-bold tracking-wider text-muted">
+            {t("server.metricsTitle")}
+          </h3>
 
           <div className="mt-4 grid grid-cols-2 gap-2">
             {metrics.map((metric) => (
               <div
-                key={metric.label}
-                className={`rounded-lg border
-                            border-line p-3
-                            ${metric.color}`}
+                key={metric.id}
+                className={`rounded-lg border border-line p-3 ${metric.color}`}
               >
-                <p className="text-xs">{metric.label}</p>
+                <p className="text-xs font-medium">{metric.label}</p>
 
-                <p
-                  className="mt-2 text-2xl
-                              font-bold tabular-nums"
-                >
+                <p className="mt-2 font-mono text-2xl font-bold tabular-nums">
                   {metric.value}
                 </p>
               </div>
             ))}
           </div>
 
-          <p className="mt-3 text-xs text-muted">Last reported by DemoHost.</p>
+          <p className="mt-3 text-xs text-muted">{t("server.lastReported")}</p>
 
-          <p
-            className="mt-3 break-all
-                        text-xs text-muted"
-          >
-            Session ID: {control.frame?.sessionId ?? "—"}
+          <p className="mt-3 break-all font-mono text-xs text-muted">
+            {t("bidi.sessionId")}: {control.frame?.sessionId ?? "—"}
           </p>
         </Panel>
 
         <Panel>
-          <h3 className="text-xs font-bold">PROTOBUF CONTRACT</h3>
+          <h3 className="font-mono text-xs font-bold tracking-wider text-muted">
+            {t("common.protobufContract")}
+          </h3>
 
-          <pre
-            className="mt-4 overflow-x-auto
-                          rounded-lg border border-line
-                          bg-paper p-3 text-xs leading-6"
-          >
+          <pre className="mt-4 overflow-x-auto rounded-lg border border-line bg-paper p-3 font-mono text-xs leading-6 text-ink">
             <code>
               {"rpc ControlRobot (\n  "}
-
-              <span
-                className="rounded-sm bg-apricot
-                               font-bold"
-              >
+              <span className="rounded-sm bg-apricot px-1 font-bold text-on-apricot">
                 stream
               </span>
-
               {" ControlCommand\n) returns (\n  "}
-
-              <span
-                className="rounded-sm bg-sage
-                               font-bold"
-              >
+              <span className="rounded-sm bg-sage px-1 font-bold text-on-sage">
                 stream
               </span>
-
               {" RobotEvent\n);"}
             </code>
           </pre>
         </Panel>
 
         <Panel>
-          <h3 className="text-xs font-bold">HOW IT WORKS</h3>
+          <h3 className="font-mono text-xs font-bold tracking-wider text-muted">
+            {t("common.howItWorks")}
+          </h3>
 
           <p className="mt-4 text-sm leading-6 text-muted">
-            Client và server có thể gửi message độc lập theo hai chiều trong
-            cùng một RPC.
+            {t("bidi.howBody")}
           </p>
 
-          <div
-            className="mt-4 rounded-lg border
-                          border-line bg-lavender p-3"
-          >
-            <p className="text-xs font-bold">TRY THIS</p>
+          <div className="mt-4 rounded-lg border border-line bg-lavender p-3 text-on-lavender">
+            <p className="font-mono text-xs font-bold">{t("common.tryThis")}</p>
 
-            <ol
-              className="mt-3 list-decimal
-                           space-y-2 pl-4
-                           text-xs leading-5"
-            >
-              <li>Open Session.</li>
-              <li>Reset robot về Idle.</li>
-              <li>Start và quan sát robot di chuyển.</li>
-              <li>Pause robot.</li>
-              <li>Quan sát Telemetry Read vẫn tăng.</li>
-              <li>Resume robot.</li>
-              <li>End Session.</li>
+            <ol className="mt-3 list-decimal space-y-2 pl-4 text-xs leading-5">
+              <li>{t("bidi.tryStep1")}</li>
+              <li>{t("bidi.tryStep2")}</li>
+              <li>{t("bidi.tryStep3")}</li>
+              <li>{t("bidi.tryStep4")}</li>
+              <li>{t("bidi.tryStep5")}</li>
+              <li>{t("bidi.tryStep6")}</li>
+              <li>{t("bidi.tryStep7")}</li>
             </ol>
           </div>
         </Panel>
 
         <Panel>
-          <h3 className="text-xs font-bold">STREAM COMPLETION</h3>
+          <h3 className="font-mono text-xs font-bold tracking-wider text-muted">
+            {t("bidi.completionTitle")}
+          </h3>
 
           <p className="mt-3 text-xs leading-5 text-muted">
-            End Session hoàn tất chiều gửi và chờ server kết thúc chiều nhận.
-            Cancel hủy toàn bộ phiên hiện tại.
+            {t("bidi.completionBody")}
           </p>
         </Panel>
       </aside>

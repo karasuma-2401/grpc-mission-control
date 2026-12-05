@@ -1,32 +1,171 @@
 @import "tailwindcss";
 
-@theme {
-  --color-paper: #f5f0e6;
-  --color-surface: #fcf9f2;
-  --color-ink: #27251f;
-  --color-muted: #70695e;
-  --color-line: #d5ccbd;
+:root {
+  color-scheme: light;
 
-  --color-sage: #cde3ac;
-  --color-sage-dark: #3e592c;
+  /* Core Paper UI surfaces & typography */
+  --mc-paper: #f5f0e6;
+  --mc-surface: #fcf9f2;
+  --mc-surface-raised: #fdfbf6;
+  --mc-ink: #27251f;
+  --mc-muted: #615a50;
+  --mc-line: #d5ccbd;
+  --mc-control-border: #7d7161;
+  --mc-focus: #2e4a1f;
 
-  --color-lavender: #e4daf2;
-  --color-apricot: #f4d1a5;
-  --color-rose: #f0c4bf;
+  /* Semantic pastel fills & accessible on-fill ink */
+  --mc-sage: #cde3ac;
+  --mc-sage-soft: #e2efd0;
+  --mc-sage-dark: #2f4b21;
+  --mc-on-sage: #213617;
 
-  --shadow-hard: 2px 3px 0px #27251f;
-  --shadow-paper: 0px 3px 8px #27251f0d;
+  --mc-apricot: #f4d1a5;
+  --mc-apricot-soft: #fae6cc;
+  --mc-on-apricot: #523012;
+
+  --mc-lavender: #e4daf2;
+  --mc-lavender-soft: #efe9f8;
+  --mc-on-lavender: #3f2d59;
+
+  --mc-rose: #f0c4bf;
+  --mc-on-rose: #6e201d;
+  --mc-danger-border: #9a2c27;
+  --mc-danger-text: #8a231e;
+
+  /* Protocol lane & semantic accents */
+  --mc-request: #a76127;
+  --mc-request-text: #854917;
+  --mc-response: #588238;
+  --mc-response-text: #2f4b21;
+  --mc-ack: #7858a1;
+  --mc-ack-text: #593c80;
+  --mc-code-keyword: #643991;
+
+  /* Isometric scene & warehouse materials */
+  --mc-scene-top: #e7ded0;
+  --mc-scene-side: #c6baa8;
+  --mc-scene-front: #b4ab9d;
+  --mc-scene-grid: #d5ccbd;
+  --mc-scene-server-side: #c9badf;
+  --mc-scene-shelf-top: #f0e6d8;
+  --mc-scene-robot-left: #a9c987;
+  --mc-scene-robot-right: #93b96e;
+  --mc-scene-robot-paused-left: #e5be8a;
+  --mc-scene-robot-paused-right: #d4a971;
+  --mc-scene-shadow: #27251f;
+  --mc-scene-shadow-opacity: 0.14;
+
+  /* Paper UI shadows */
+  --mc-shadow-hard: 2px 3px 0px #27251f;
+  --mc-shadow-hard-lg: 4px 5px 0px #27251f;
+  --mc-shadow-paper: 0px 3px 8px rgba(39, 37, 31, 0.06);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Warm charcoal Paper UI dark surfaces & typography */
+  --mc-paper: #1e1c19;
+  --mc-surface: #272420;
+  --mc-surface-raised: #322e29;
+  --mc-ink: #f3ece0;
+  --mc-muted: #beb4a5;
+  --mc-line: #494239;
+  --mc-control-border: #928675;
+  --mc-focus: #c2dba3;
+
+  /* Semantic dark pastel fills & accessible on-fill ink */
+  --mc-sage: #364e30;
+  --mc-sage-soft: #2a3b26;
+  --mc-sage-dark: #b9dc8f;
+  --mc-on-sage: #e6f4d8;
+
+  --mc-apricot: #5d4126;
+  --mc-apricot-soft: #43301e;
+  --mc-on-apricot: #ffe2bf;
+
+  --mc-lavender: #473c5c;
+  --mc-lavender-soft: #352d44;
+  --mc-on-lavender: #ede2fa;
+
+  --mc-rose: #5f3432;
+  --mc-on-rose: #ffd9d4;
+  --mc-danger-border: #df7b72;
+  --mc-danger-text: #ffaea5;
+
+  /* Protocol lane & semantic accents */
+  --mc-request: #eab676;
+  --mc-request-text: #f3c488;
+  --mc-response: #a7d17c;
+  --mc-response-text: #b9dc8f;
+  --mc-ack: #c8b2ee;
+  --mc-ack-text: #d5c3f5;
+  --mc-code-keyword: #d5c3f5;
+
+  /* Isometric scene & warehouse materials */
+  --mc-scene-top: #423c34;
+  --mc-scene-side: #342f29;
+  --mc-scene-front: #2a2621;
+  --mc-scene-grid: #3f3931;
+  --mc-scene-server-side: #39304a;
+  --mc-scene-shelf-top: #4d463d;
+  --mc-scene-robot-left: #56794a;
+  --mc-scene-robot-right: #44623a;
+  --mc-scene-robot-paused-left: #8d6338;
+  --mc-scene-robot-paused-right: #724f2c;
+  --mc-scene-shadow: #0a0908;
+  --mc-scene-shadow-opacity: 0.38;
+
+  /* Paper UI shadows */
+  --mc-shadow-hard: 2px 3px 0px #0d0c0a;
+  --mc-shadow-hard-lg: 4px 5px 0px #0d0c0a;
+  --mc-shadow-paper: 0px 4px 12px rgba(0, 0, 0, 0.32);
+}
+
+@theme inline {
+  --color-paper: var(--mc-paper);
+  --color-surface: var(--mc-surface);
+  --color-surface-raised: var(--mc-surface-raised);
+  --color-ink: var(--mc-ink);
+  --color-muted: var(--mc-muted);
+  --color-line: var(--mc-line);
+  --color-control-border: var(--mc-control-border);
+  --color-focus: var(--mc-focus);
+
+  --color-sage: var(--mc-sage);
+  --color-sage-soft: var(--mc-sage-soft);
+  --color-sage-dark: var(--mc-sage-dark);
+  --color-on-sage: var(--mc-on-sage);
+
+  --color-lavender: var(--mc-lavender);
+  --color-lavender-soft: var(--mc-lavender-soft);
+  --color-on-lavender: var(--mc-on-lavender);
+
+  --color-apricot: var(--mc-apricot);
+  --color-apricot-soft: var(--mc-apricot-soft);
+  --color-on-apricot: var(--mc-on-apricot);
+
+  --color-rose: var(--mc-rose);
+  --color-on-rose: var(--mc-on-rose);
+  --color-danger-border: var(--mc-danger-border);
+  --color-danger-text: var(--mc-danger-text);
+
+  --color-request: var(--mc-request);
+  --color-request-text: var(--mc-request-text);
+  --color-response: var(--mc-response);
+  --color-response-text: var(--mc-response-text);
+  --color-ack: var(--mc-ack);
+  --color-ack-text: var(--mc-ack-text);
+  --color-code-keyword: var(--mc-code-keyword);
+
+  --shadow-hard: var(--mc-shadow-hard);
+  --shadow-hard-lg: var(--mc-shadow-hard-lg);
+  --shadow-paper: var(--mc-shadow-paper);
 
   --radius-panel: 12px;
 
-  --font-display: Georgia, "Times New Roman", serif;
-  --font-body: "Segoe UI", system-ui, sans-serif;
-
-  --color-request: #a76127;
-  --color-response: #658c43;
-  --color-ack: #8062a4;
-
-  --shadow-hard-lg: 4px 5px 0px #27251f;
+  --font-display: Cambria, "Times New Roman", "Noto Serif", Georgia, serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -43,57 +182,157 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-4 outline-sage-dark;
+    outline: 2px solid var(--mc-focus);
+    outline-offset: 3px;
   }
 
   ::selection {
-    @apply bg-sage text-ink;
+    background-color: var(--mc-sage);
+    color: var(--mc-on-sage);
   }
 }
+
+/* View Transitions API circular reveal for Light <-> Dark theme toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Presentation Mode readability scaling */
 .presentation main .text-xs {
-  font-size: 0.875rem;
-  line-height: 1.45;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 .presentation main .text-sm {
-  font-size: 1.05rem;
-  line-height: 1.55;
+  font-size: 1.08rem;
+  line-height: 1.6;
 }
-@keyframes packet-out {
-  from {
-    transform: translateX(-112px);
+
+.presentation main h2 {
+  letter-spacing: -0.02em;
+}
+
+/* Live RPC packet flight animations along full SVG lane width */
+@keyframes live-packet-out {
+  0% {
+    transform: translateX(-160px) scale(0.94);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+    transform: translateX(-122px) scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: translateX(122px) scale(1);
+  }
+  100% {
+    transform: translateX(160px) scale(0.95);
+    opacity: 0.15;
+  }
+}
+
+@keyframes live-packet-in {
+  0% {
+    transform: translateX(160px) scale(0.94);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+    transform: translateX(122px) scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: translateX(-122px) scale(1);
+  }
+  100% {
+    transform: translateX(-160px) scale(0.95);
+    opacity: 0.15;
+  }
+}
+
+@keyframes node-halo-pulse {
+  0%,
+  100% {
     opacity: 0.35;
   }
+  50% {
+    opacity: 0.85;
+  }
+}
 
+@keyframes flow-dash-out {
+  from {
+    stroke-dashoffset: 24;
+  }
   to {
-    transform: translateX(112px);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes flow-dash-in {
+  from {
+    stroke-dashoffset: -24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ecdf-reveal {
+  from {
+    opacity: 0.25;
+  }
+  to {
     opacity: 1;
   }
 }
 
-@keyframes packet-in {
-  from {
-    transform: translateX(112px);
-    opacity: 0.35;
-  }
-
-  to {
-    transform: translateX(-112px);
-    opacity: 1;
-  }
+.live-packet-out {
+  animation: live-packet-out 680ms cubic-bezier(0.22, 0.8, 0.36, 1) both;
 }
 
-.packet-out {
-  animation: packet-out 200ms ease-out both;
+.live-packet-in {
+  animation: live-packet-in 680ms cubic-bezier(0.22, 0.8, 0.36, 1) both;
 }
 
-.packet-in {
-  animation: packet-in 200ms ease-out both;
+.node-halo-pulse {
+  animation: node-halo-pulse 1.5s ease-in-out infinite;
+}
+
+.lane-flow-out {
+  animation: flow-dash-out 1.1s linear infinite;
+}
+
+.lane-flow-in {
+  animation: flow-dash-in 1.1s linear infinite;
+}
+
+.ecdf-curve-reveal {
+  animation: ecdf-reveal 320ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .packet-out,
-  .packet-in {
+  body {
+    transition: none;
+  }
+
+  .live-packet-out,
+  .live-packet-in,
+  .node-halo-pulse,
+  .lane-flow-out,
+  .lane-flow-in,
+  .ecdf-curve-reveal {
     animation: none;
   }
 }

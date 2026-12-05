@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
   <head>
     <meta charset="UTF-8" />
 
@@ -11,6 +11,31 @@
     />
 
     <title>gRPC Mission Control</title>
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var theme = "light";
+        var lang = "vi";
+        try {
+          var storedTheme = window.localStorage.getItem("mission-control.theme");
+          if (storedTheme === "dark" || storedTheme === "light") {
+            theme = storedTheme;
+          }
+          var storedLang = window.localStorage.getItem(
+            "mission-control.language",
+          );
+          if (storedLang === "vi" || storedLang === "en") {
+            lang = storedLang;
+          }
+        } catch (_error) {
+          // Fallback to defaults when storage is unavailable.
+        }
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        root.lang = lang;
+      })();
+    </script>
   </head>
 
   <body>
